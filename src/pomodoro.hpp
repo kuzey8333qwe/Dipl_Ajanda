@@ -38,6 +38,10 @@ public:
     // Dilimin kalan süresini aşan saniyeler atılır (tek tick'te iki dilim geçilmez).
     bool tick(int seconds);
 
+    // Molayı (kısa ya da uzun) erken bitirir: çalışma dilimine döner, durum Idle olur, true döner.
+    // Çalışma diliminde false döner ve bir şey değişmez: yarım çalışma "atlanıp" sayılmasın diye.
+    bool skip_break();
+
     Phase phase() const { return phase_; }
     State state() const { return state_; }
     int remaining_sec() const { return remaining_sec_; }

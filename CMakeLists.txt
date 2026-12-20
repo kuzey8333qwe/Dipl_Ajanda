@@ -25,6 +25,7 @@ add_executable(ajanda_tests
   tests/test_config.cpp
   tests/test_pomodoro.cpp
   tests/test_tick.cpp
+  tests/test_skip.cpp
 )
 target_link_libraries(ajanda_tests PRIVATE ajanda_core)
 add_test(NAME ajanda_tests COMMAND ajanda_tests)

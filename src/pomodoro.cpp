@@ -55,6 +55,14 @@ bool Pomodoro::tick(int seconds) {
     return true;
 }
 
+bool Pomodoro::skip_break() {
+    if (phase_ == Phase::Work) return false;
+    phase_ = Phase::Work;
+    remaining_sec_ = duration_of(phase_);
+    state_ = State::Idle;
+    return true;
+}
+
 // Biten dilimden sonraki dilimi yükler. Çalışma biterse pomodoro sayılır;
 // her `rounds_before_long` pomodoroda uzun mola, diğerlerinde kısa mola gelir.
 void Pomodoro::finish_phase() {
