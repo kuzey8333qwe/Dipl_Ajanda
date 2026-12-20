@@ -33,6 +33,11 @@ public:
     void pause();  // Running iken Paused yapar; diğer durumlarda bir şey yapmaz
     void reset();  // Her şeyi başa alır: Idle, ilk çalışma dilimi, 0 tamamlanan pomodoro
 
+    // Zamanı `seconds` saniye ilerletir. Yalnız Running iken işler; 0 ve negatif değerler yok sayılır.
+    // Dilim biterse true döner: sıradaki dilim yüklenir ve durum Idle olur (kullanıcı start() deyince başlar).
+    // Dilimin kalan süresini aşan saniyeler atılır (tek tick'te iki dilim geçilmez).
+    bool tick(int seconds);
+
     Phase phase() const { return phase_; }
     State state() const { return state_; }
     int remaining_sec() const { return remaining_sec_; }
@@ -44,6 +49,7 @@ private:
     explicit Pomodoro(const Config& config);
 
     int duration_of(Phase phase) const;
+    void finish_phase();
 
     Config config_;
     Phase phase_ = Phase::Work;
