@@ -1,5 +1,7 @@
 #pragma once
 
+#include <optional>
+
 namespace ajanda {
 
 // Pomodoro sırasında içinde bulunulan dilim.
@@ -17,6 +19,37 @@ struct Config {
 
     // Süreler 1 saniye ile 24 saat arasında, tur sayısı 1 ile 100 arasında olmalı.
     bool is_valid() const;
+};
+
+// Pomodoro durum makinesi. Gerçek saati okumaz: zamanı dışarıdan alır (tick),
+// bu yüzden ekrana ve tarayıcıya bağlı olmadan test edilebilir.
+class Pomodoro {
+public:
+    // Geçersiz ayarda nesne üretmez (std::nullopt döner). Hata fırlatmıyoruz:
+    // WebAssembly'ye derlerken istisna (exception) kullanmak istemiyoruz.
+    static std::optional<Pomodoro> create(const Config& config = Config{});
+
+    void start();  // Idle veya Paused iken Running yapar; zaten çalışıyorsa bir şey yapmaz
+    void pause();  // Running iken Paused yapar; diğer durumlarda bir şey yapmaz
+    void reset();  // Her şeyi başa alır: Idle, ilk çalışma dilimi, 0 tamamlanan pomodoro
+
+    Phase phase() const { return phase_; }
+    State state() const { return state_; }
+    int remaining_sec() const { return remaining_sec_; }
+    int phase_total_sec() const;
+    int completed_pomodoros() const { return completed_; }
+    const Config& config() const { return config_; }
+
+private:
+    explicit Pomodoro(const Config& config);
+
+    int duration_of(Phase phase) const;
+
+    Config config_;
+    Phase phase_ = Phase::Work;
+    State state_ = State::Idle;
+    int remaining_sec_ = 0;
+    int completed_ = 0;
 };
 
 }  // namespace ajanda

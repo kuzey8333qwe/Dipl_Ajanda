@@ -23,6 +23,7 @@ enable_testing()
 add_executable(ajanda_tests
   tests/test_main.cpp
   tests/test_config.cpp
+  tests/test_pomodoro.cpp
 )
 target_link_libraries(ajanda_tests PRIVATE ajanda_core)
 add_test(NAME ajanda_tests COMMAND ajanda_tests)
