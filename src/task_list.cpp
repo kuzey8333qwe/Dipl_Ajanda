@@ -1,5 +1,6 @@
 #include "task_list.hpp"
 
+#include <algorithm>
 #include <utility>
 
 namespace ajanda {
@@ -50,6 +51,41 @@ std::optional<int> TaskList::add(std::string_view title) {
     const int id = next_id_++;
     tasks_.push_back(Task{id, std::move(*cleaned), false});
     return id;
+}
+
+std::vector<Task>::iterator TaskList::position_of(int id) {
+    return std::find_if(tasks_.begin(), tasks_.end(),
+                        [id](const Task& task) { return task.id == id; });
+}
+
+bool TaskList::rename(int id, std::string_view title) {
+    const auto it = position_of(id);
+    auto cleaned = clean_title(title);
+    if (it == tasks_.end() || !cleaned) return false;
+
+    it->title = std::move(*cleaned);
+    return true;
+}
+
+bool TaskList::set_done(int id, bool done) {
+    const auto it = position_of(id);
+    if (it == tasks_.end()) return false;
+
+    it->done = done;
+    return true;
+}
+
+bool TaskList::remove(int id) {
+    const auto it = position_of(id);
+    if (it == tasks_.end()) return false;
+
+    tasks_.erase(it);
+    return true;
+}
+
+std::size_t TaskList::pending_count() const {
+    return static_cast<std::size_t>(
+        std::count_if(tasks_.begin(), tasks_.end(), [](const Task& task) { return !task.done; }));
 }
 
 std::optional<Task> TaskList::find(int id) const {

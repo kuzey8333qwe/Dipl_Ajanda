@@ -25,12 +25,21 @@ public:
     // Başarılıysa yeni görevin id'si döner.
     std::optional<int> add(std::string_view title);
 
+    // Aşağıdaki üçü, o id'de görev yoksa false döner ve liste değişmez.
+    bool rename(int id, std::string_view title);  // başlık kuralları add ile aynı
+    bool set_done(int id, bool done);
+    bool remove(int id);
+
+    std::size_t pending_count() const;  // tamamlanmamış görev sayısı
+
     // Görevin kopyasını döner: liste değişince geçersiz kalacak bir işaretçi vermiyoruz.
     std::optional<Task> find(int id) const;
 
     const std::vector<Task>& tasks() const { return tasks_; }
 
 private:
+    std::vector<Task>::iterator position_of(int id);  // yoksa tasks_.end()
+
     std::vector<Task> tasks_;
     int next_id_ = 1;
 };
