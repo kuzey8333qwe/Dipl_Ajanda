@@ -1,0 +1,62 @@
+#include "task_list.hpp"
+
+#include <utility>
+
+namespace ajanda {
+
+namespace {
+
+// std::isspace kullanmıyoruz: Türkçe harflerin baytları `char` içinde negatif olabilir
+// ve std::isspace'e negatif değer vermek tanımsız davranıştır.
+bool is_blank(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
+
+std::string_view trim(std::string_view text) {
+    while (!text.empty() && is_blank(text.front())) text.remove_prefix(1);
+    while (!text.empty() && is_blank(text.back())) text.remove_suffix(1);
+    return text;
+}
+
+// UTF-8'de devam baytları 10xxxxxx biçimindedir; onları saymazsak karakter sayısı çıkar.
+std::size_t char_count(std::string_view text) {
+    std::size_t count = 0;
+    for (char c : text) {
+        if ((static_cast<unsigned char>(c) & 0xC0) != 0x80) ++count;
+    }
+    return count;
+}
+
+bool has_control_char(std::string_view text) {
+    for (char c : text) {
+        const auto byte = static_cast<unsigned char>(c);
+        if (byte < 0x20 || byte == 0x7F) return true;
+    }
+    return false;
+}
+
+std::optional<std::string> clean_title(std::string_view raw) {
+    const std::string_view title = trim(raw);
+    if (title.empty() || has_control_char(title) || char_count(title) > TaskList::kMaxTitleChars) {
+        return std::nullopt;
+    }
+    return std::string(title);
+}
+
+}  // namespace
+
+std::optional<int> TaskList::add(std::string_view title) {
+    auto cleaned = clean_title(title);
+    if (!cleaned || tasks_.size() >= kMaxTasks) return std::nullopt;
+
+    const int id = next_id_++;
+    tasks_.push_back(Task{id, std::move(*cleaned), false});
+    return id;
+}
+
+std::optional<Task> TaskList::find(int id) const {
+    for (const Task& task : tasks_) {
+        if (task.id == id) return task;
+    }
+    return std::nullopt;
+}
+
+}  // namespace ajanda

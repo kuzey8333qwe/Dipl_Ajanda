@@ -15,6 +15,7 @@ endif()
 # İleride (adım 3) aynı kod WebAssembly'ye derlenecek.
 add_library(ajanda_core STATIC
   src/pomodoro.cpp
+  src/task_list.cpp
 )
 target_include_directories(ajanda_core PUBLIC src)
 
@@ -26,6 +27,7 @@ add_executable(ajanda_tests
   tests/test_pomodoro.cpp
   tests/test_tick.cpp
   tests/test_skip.cpp
+  tests/test_task_add.cpp
 )
 target_link_libraries(ajanda_tests PRIVATE ajanda_core)
 add_test(NAME ajanda_tests COMMAND ajanda_tests)
