@@ -22,3 +22,15 @@ Küçük bir test düzeni (`tests/mini_test.hpp`) yazıldı. Gerekçe: bağıml�
 
 ## 7. Testlerin gerçekten hata yakaladığı denendi
 Uzun mola kuralı bilerek bozuldu (`== 0` yerine `== 1`), 5 test düştü, kural geri alındı. Hiç düşmeyen test ya yanlış şeyi ölçüyordur ya da hiçbir şey ölçmüyordur.
+
+## 8. Görev id'si bir daha kullanılmaz
+Alternatif: silinen görevin id'si yeni göreve verilir. Seçilmedi çünkü bir göreve id ile bağlanan bir şey (adım 4'te pomodoro) silme sonrasında yanlış göreve bağlanırdı.
+
+## 9. `find` işaretçi değil kopya döner
+`std::vector` büyüyünce ya da bir öğe silinince elemanlarına verilmiş işaretçiler geçersiz kalır; onu okumak tanımsız davranıştır. Görev küçük olduğu için kopya ucuzdur.
+
+## 10. Başlık sınırı karakter sayısıdır
+`std::string::size()` bayt sayar ve "ş" UTF-8'de 2 bayttır. Bayt sınırı Türkçe yazan kullanıcıya daha kısa başlık bırakırdı. Sayılan, UTF-8 kod noktasıdır (bazı emojiler birden fazla kod noktasıdır). Gelen metnin geçerli UTF-8 olduğu varsayılır.
+
+## 11. Görevlerde tarih ve öncelik yok
+Bu adımda yalnız liste var. İhtiyaç görülmeden alan eklenmedi.

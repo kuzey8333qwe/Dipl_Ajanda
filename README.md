@@ -2,7 +2,7 @@
 
 Pomodoro sayacı entegre, basit bir ajanda. Mantık **C++** ile yazılır, arayüz HTML/CSS ile, ikisi WebAssembly ile bağlanır.
 
-**Durum:** adım 1/6 tamam (Pomodoro çekirdeği). Sırada: ajanda çekirdeği (görev listesi).
+**Durum:** adım 2/6 tamam (Pomodoro ve görev listesi çekirdekleri). Sırada: WebAssembly ve ilk arayüz.
 
 ## Pomodoro çekirdeği
 
@@ -17,6 +17,17 @@ bool bitti = p->tick(1);               // her saniye çağrılır; dilim bitince
 - Durumlar: `Idle`, `Running`, `Paused`. Dilimler: `Work`, `ShortBreak`, `LongBreak`.
 - Dilim bitince sıradaki dilim yüklenir ve durum `Idle` olur.
 - Tasarım kararları ve gerekçeleri: [DECISIONS.md](DECISIONS.md).
+
+## Görev listesi
+
+```cpp
+ajanda::TaskList list;
+auto id = list.add("Rapor yaz");     // boş ya da 200 karakterden uzun başlıkta std::nullopt
+list.set_done(*id, true);
+list.clear_done();                   // tamamlananları siler
+```
+
+Diğer işlemler: `rename`, `remove`, `move` (sırayı değiştirir), `find`, `pending_count`.
 
 ## Derleme ve test (Windows, Visual Studio 2026)
 
