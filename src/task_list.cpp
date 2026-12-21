@@ -83,6 +83,29 @@ bool TaskList::remove(int id) {
     return true;
 }
 
+bool TaskList::move(int id, std::size_t index) {
+    const auto from = position_of(id);
+    if (from == tasks_.end() || index >= tasks_.size()) return false;
+
+    // std::rotate aradaki parçayı tek adım döndürür; silip yeniden eklemeye gerek kalmaz.
+    const auto to = tasks_.begin() + static_cast<std::ptrdiff_t>(index);
+    if (to < from) {
+        std::rotate(to, from, from + 1);
+    } else {
+        std::rotate(from, from + 1, to + 1);
+    }
+    return true;
+}
+
+std::size_t TaskList::clear_done() {
+    // remove_if silmez, yalnız kalacakları öne toplar; asıl silmeyi erase yapar.
+    const auto first_removed =
+        std::remove_if(tasks_.begin(), tasks_.end(), [](const Task& task) { return task.done; });
+    const auto removed = static_cast<std::size_t>(tasks_.end() - first_removed);
+    tasks_.erase(first_removed, tasks_.end());
+    return removed;
+}
+
 std::size_t TaskList::pending_count() const {
     return static_cast<std::size_t>(
         std::count_if(tasks_.begin(), tasks_.end(), [](const Task& task) { return !task.done; }));

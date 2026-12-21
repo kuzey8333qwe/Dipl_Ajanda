@@ -29,6 +29,7 @@ add_executable(ajanda_tests
   tests/test_skip.cpp
   tests/test_task_add.cpp
   tests/test_task_edit.cpp
+  tests/test_task_order.cpp
 )
 target_link_libraries(ajanda_tests PRIVATE ajanda_core)
 add_test(NAME ajanda_tests COMMAND ajanda_tests)

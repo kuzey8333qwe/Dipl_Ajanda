@@ -14,7 +14,7 @@ struct Task {
     bool done = false;
 };
 
-// Ajandadaki görev listesi. Sıra, ekleme sırasıdır.
+// Ajandadaki görev listesi. Sıra ekleme sırasıdır; move ile değiştirilebilir.
 class TaskList {
 public:
     static constexpr std::size_t kMaxTasks = 1000;
@@ -31,6 +31,12 @@ public:
     bool remove(int id);
 
     std::size_t pending_count() const;  // tamamlanmamış görev sayısı
+
+    // Görevi `index` sırasına (0 = en üst) taşır; aradakiler bir kayar.
+    // Bilinmeyen id ya da liste dışı index'te false döner.
+    bool move(int id, std::size_t index);
+
+    std::size_t clear_done();  // tamamlananları siler, kaç tane sildiğini döner
 
     // Görevin kopyasını döner: liste değişince geçersiz kalacak bir işaretçi vermiyoruz.
     std::optional<Task> find(int id) const;
