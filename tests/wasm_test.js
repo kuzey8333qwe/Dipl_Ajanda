@@ -1,0 +1,57 @@
+// Derlenmiş WebAssembly modülünü Node ile sınar: önce build_wasm.ps1, sonra
+//   node tests/wasm_test.js
+'use strict';
+const assert = require('node:assert/strict');
+const createAjanda = require('../web/wasm/ajanda_core.js');
+
+createAjanda().then((core) => {
+    const num = (name, ...args) => core.ccall(name, 'number', args.map(() => 'number'), args);
+    const run = (name) => core.ccall(name, null, [], []);
+    const addTask = (title) => core.ccall('aj_add_task', 'number', ['string'], [title]);
+    const rename = (id, title) => core.ccall('aj_rename_task', 'number', ['number', 'string'], [id, title]);
+    const state = () => JSON.parse(core.ccall('aj_state_json', 'string', [], []));
+
+    run('aj_init');
+    const empty = { phase: 'work', state: 'idle', remaining: 1500, total: 1500, completed: 0, pending: 0, tasks: [] };
+    assert.deepEqual(state(), empty);
+
+    // Görevler: Türkçe harf ve JSON'u bozabilecek karakterler aynen geri gelmeli
+    const title = 'Ödev: "ğüşıöç" \\ <b>';
+    assert.equal(addTask(title), 1);
+    assert.equal(state().tasks[0].title, title);
+    assert.equal(addTask(null), 0);
+    assert.equal(addTask('   '), 0);
+    assert.equal(addTask('iki\tsekme'), 0);
+    assert.equal(addTask('ş'.repeat(201)), 0);
+    assert.equal(rename(1, null), 0);
+    assert.equal(addTask('İkinci'), 2);
+    assert.equal(rename(2, 'Yeni ad'), 1);
+    assert.equal(num('aj_move_task', 2, 0), 1);
+    assert.deepEqual(state().tasks.map((t) => t.id), [2, 1]);
+    assert.equal(num('aj_set_done', 1, 1), 1);
+    assert.equal(state().pending, 1);
+    assert.equal(num('aj_clear_done'), 1);
+    assert.equal(num('aj_remove_task', 2), 1);
+    assert.deepEqual(state().tasks, []);
+
+    // Sayaç: bir çalışma dilimi, molayı atlama, sıfırlama
+    run('aj_start');
+    assert.equal(num('aj_tick', 1499), 0);
+    assert.equal(state().remaining, 1);
+    run('aj_pause');
+    assert.equal(num('aj_tick', 100), 0);
+    assert.equal(state().state, 'paused');
+    run('aj_start');
+    assert.equal(num('aj_tick', 1), 1);
+    assert.deepEqual([state().phase, state().state, state().completed], ['short', 'idle', 1]);
+    assert.equal(num('aj_skip_break'), 1);
+    assert.equal(state().phase, 'work');
+    assert.equal(num('aj_skip_break'), 0);
+    run('aj_reset');
+    assert.equal(state().completed, 0);
+
+    console.log('wasm testi: tamam');
+}).catch((error) => {
+    console.error(error);
+    process.exit(1);
+});
