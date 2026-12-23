@@ -12,6 +12,7 @@ struct Task {
     int id = 0;  // 1'den başlar, silinse de bir daha kullanılmaz
     std::string title;
     bool done = false;
+    int pomodoros = 0;  // bu görev seçiliyken biten çalışma dilimi sayısı
 };
 
 // Ajandadaki görev listesi. Sıra ekleme sırasıdır; move ile değiştirilebilir.
@@ -29,6 +30,7 @@ public:
     bool rename(int id, std::string_view title);  // başlık kuralları add ile aynı
     bool set_done(int id, bool done);
     bool remove(int id);
+    bool add_pomodoro(int id);                    // görevin sayacını bir artırır
 
     std::size_t pending_count() const;  // tamamlanmamış görev sayısı
 

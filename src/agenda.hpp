@@ -24,7 +24,8 @@ public:
     void start() { timer_.start(); }
     void pause() { timer_.pause(); }
     void reset() { timer_.reset(); }  // görevlere ve seçime dokunmaz
-    bool tick(int seconds) { return timer_.tick(seconds); }
+    // Çalışma dilimi bu çağrıda biterse o an seçili göreve 1 pomodoro yazılır.
+    bool tick(int seconds);
     bool skip_break() { return timer_.skip_break(); }
 
     // --- Görevler: TaskList'teki karşılıklarıyla aynı davranır ---
