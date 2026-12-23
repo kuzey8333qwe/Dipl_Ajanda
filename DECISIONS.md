@@ -56,3 +56,21 @@ Pomodoro görevleri, görev listesi sayacı bilmez; ikisini yalnız `Agenda` tan
 ## 18. Tamamlanan görev seçili kalamaz
 Seçim yalnız tamamlanmamış göreve yapılır; tamamlama ve silme seçimi kaldırır. Bu yüzden `clear_done` için ayrı kural gerekmez: silinen görevler zaten seçili olamaz. Tamamlamayı geri almak eski seçimi geri getirmez.
 
+
+## 19. Not düz metin, sınırı başlıktaki gibi karakter sayısı
+En çok 5000 UTF-8 kod noktası; fazlası kırpılmaz, reddedilir ve eski not kalır. Kullanıcının yazdığını sessizce kesmemek için. Reddedilen metin kutuda durur, ekranda uyarı çıkar.
+
+## 20. "Açık görev" ile "çalışılan görev" ayrı
+Açık görev (notu görünen) yalnız arayüzde tutulur, çalışılan görev çekirdektedir. Tek kavram olsaydı başka görevin notuna bakmak pomodoroyu yanlış göreve yazdırırdı.
+
+## 21. Not 400 ms gecikmeyle gönderilir, görev değişmeden önce boşaltılır
+Her tuşta kaydetmek gereksiz. Bekleyen yazı; görev değişince, başka komuttan önce, alan odağı kaybedince ve sayfa kapanırken hemen gönderilir. Metin kutusu yalnız açık görev değişince doldurulur, böylece imleç oynamaz.
+
+## 22. Kayıt biçimi ve doğrulaması çekirdekte
+Sürüm numaralı, uzunluk önekli düz metin (`src/storage.cpp`). Alternatif JSON'du; C++'ta JSON okumak için kütüphane ya da çok daha uzun bir ayrıştırıcı gerekirdi. Yükleme ya hep ya hiçtir: bir alan bile kurala uymazsa hiçbir şey yüklenmez.
+
+## 23. Yenileyince sayaç çalışmaya devam etmez
+Kayıtta dilim ve kalan süre yok: sayaç çalışma diliminde, tam süreyle, durmuş açılır. Kapalıyken geçen sürenin çalışma sayılıp sayılmayacağı bilinemez (2 numaralı karardaki gerekçe). Bedeli: yarım dilim ya da mola yenilemede kaybolur. Tamamlanan sayısı saklandığı için uzun mola sırası bozulmaz.
+
+## 24. Veri habersiz ezilmez
+Yazmadan önce depodaki metin bu sekmenin en son gördüğüyle karşılaştırılır; farklıysa sekme yazmayı bırakır. `storage` olayı bunu hemen haber verir. Alternatif (iki sekmenin değişikliklerini birleştirmek) bu boyutta uygulama için fazla. Karşılaştır-yaz adımı atomik değildir; aynı anda iki sekmede yazmak pratikte olmadığı için yeterli sayıldı. Okunamayan kayıt önce yedek anahtara kopyalanır; yedek alınamazsa asıl kayda hiç yazılmaz.

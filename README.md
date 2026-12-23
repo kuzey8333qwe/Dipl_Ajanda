@@ -2,9 +2,21 @@
 
 Pomodoro sayacı entegre, basit bir ajanda. Mantık **C++** ile yazılır, arayüz HTML/CSS ile, ikisi WebAssembly ile bağlanır.
 
-**Durum:** adım 4/6 tamam (çekirdekler, WebAssembly arayüzü, görev-pomodoro birleştirmesi). Sırada: kalıcılık.
+**Durum:** adım 5/6 tamam (çekirdekler, WebAssembly arayüzü, görev-pomodoro birleştirmesi, kalıcılık). Sırada: GitHub Pages.
 
-**Veri saklanmıyor:** sayfayı yenileyince ya da kapatınca görevler ve sayaç silinir (kalıcılık adım 5'te).
+## Ekran
+
+Üstte sayaç kartı, altında solda görevler, sağda seçilen görevin notu (dar ekranda alt alta). Bir göreve tıklayınca görev **açılır**: notu görünür ve görevin düğmeleri çıkar. Pomodoronun yazılacağı **çalışılan görev** ayrıdır, "Bu göreve çalış" ile seçilir; başka görevin notuna bakmak onu değiştirmez.
+
+## Veriler nerede durur
+
+Yalnız bu tarayıcıda (`localStorage`); sunucuya bir şey gönderilmez. Tarayıcı verisini silersen, başka tarayıcıya ya da adrese geçersen görevler gelmez. Yedek ya da eşitleme yoktur.
+
+- Saklanan: görevler (başlık, not, tamamlandı, pomodoro sayısı, sıra), çalışılan görev, tamamlanan pomodoro sayısı.
+- Saklanmayan: sayacın o anki dilimi ve kalan süresi. Yenileyince sayaç ilk çalışma diliminde, durmuş bekler.
+- Depo kapalı ya da doluysa uygulama çalışır, ekranda "Kaydedilemedi" yazar.
+- İki sekmede açıkken ilk yazan kazanır: diğeri kaydetmeyi bırakır ve sayfayı yenilemeni ister.
+- Okunamayan kayıt silinmez, `dipl_ajanda.okunamayan.1` (2, 3...) anahtarında kalır.
 
 ## Görev ve pomodoro birlikte
 
@@ -13,9 +25,12 @@ Pomodoro sayacı entegre, basit bir ajanda. Mantık **C++** ile yazılır, aray�
 ```cpp
 auto agenda = ajanda::Agenda::create();
 auto id = agenda->add_task("Rapor yaz");
+agenda->set_note(*id, "giriş\nsonuç");   // en çok 5000 karakter; boş metin siler
 agenda->select(*id);                 // yalnız tamamlanmamış görev seçilir
 agenda->start();
 agenda->tick(25 * 60);               // çalışma dilimi biter, göreve 1 pomodoro yazılır
+std::string kayit = agenda->save();  // sürüm numaralı düz metin
+bool oldu = agenda->load(kayit);     // bozuk kayıtta false, hiçbir şey değişmez
 ```
 
 - Seçim isteğe bağlıdır; seçili görev silinir ya da tamamlanırsa seçim kalkar.
@@ -30,6 +45,7 @@ powershell -ExecutionPolicy Bypass -File build_wasm.ps1    # Linux/macOS: ./buil
 python -m http.server -d web 8000                          # sonra http://localhost:8000
 node tests/wasm_test.js                                    # derlenmiş modülün testi
 node tests/clock_test.js                                   # süre hesabının testi
+node tests/store_test.js                                   # kayıt (localStorage) kurallarının testi
 ```
 
 Sayfa dosyadan (`file://`) açılırsa WebAssembly yüklenmez; bir web sunucusu gerekir.
@@ -57,7 +73,7 @@ list.set_done(*id, true);
 list.clear_done();                   // tamamlananları siler
 ```
 
-Diğer işlemler: `rename`, `remove`, `move` (sırayı değiştirir), `find`, `pending_count`.
+Diğer işlemler: `set_note`, `rename`, `remove`, `move` (sırayı değiştirir), `find`, `pending_count`.
 
 ## Derleme ve test (Windows, Visual Studio 2026)
 
