@@ -12,10 +12,11 @@ else()
 endif()
 
 # Çekirdek: ekrandan ve tarayıcıdan bağımsız mantık.
-# İleride (adım 3) aynı kod WebAssembly'ye derlenecek.
+# Aynı kaynaklar build_wasm.ps1 / build_wasm.sh ile WebAssembly'ye de derlenir.
 add_library(ajanda_core STATIC
   src/pomodoro.cpp
   src/task_list.cpp
+  src/bridge.cpp
 )
 target_include_directories(ajanda_core PUBLIC src)
 
@@ -30,6 +31,7 @@ add_executable(ajanda_tests
   tests/test_task_add.cpp
   tests/test_task_edit.cpp
   tests/test_task_order.cpp
+  tests/test_bridge.cpp
 )
 target_link_libraries(ajanda_tests PRIVATE ajanda_core)
 add_test(NAME ajanda_tests COMMAND ajanda_tests)
