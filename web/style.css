@@ -1,0 +1,169 @@
+:root {
+    color-scheme: light dark; /* düğme ve kutular da temaya uyar */
+    --bg: #fff;
+    --text: #1f2328;
+    --muted: #59636e;
+    --line: #d1d9e0;
+    --accent: #1d4ed8;
+    --accent-text: #fff;
+    --notice: #fef3c7;
+    --danger: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #15181d;
+        --text: #e6e8eb;
+        --muted: #9aa4af;
+        --line: #363d46;
+        --accent: #7aa2ff;
+        --accent-text: #10131a;
+        --notice: #4a3b0c;
+        --danger: #ff9b9b;
+    }
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* display verilen öğelerde de hidden gizlesin */
+[hidden] {
+    display: none !important;
+}
+
+body {
+    max-width: 40rem;
+    margin: 0 auto;
+    padding: 12px;
+    font-family: system-ui, sans-serif;
+    color: var(--text);
+    background: var(--bg);
+}
+
+h1 {
+    font-size: 1.2rem;
+}
+
+h2 {
+    font-size: 1.1rem;
+}
+
+section {
+    margin-bottom: 24px;
+}
+
+button,
+input {
+    font: inherit;
+}
+
+button {
+    min-height: 40px;
+    padding: 6px 12px;
+}
+
+button.primary {
+    color: var(--accent-text);
+    background: var(--accent);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+#status:empty {
+    display: none;
+}
+
+.timer {
+    text-align: center;
+}
+
+#time {
+    margin: 0;
+    font-size: clamp(3.5rem, 22vw, 6rem);
+    font-variant-numeric: tabular-nums; /* rakamlar değişirken yazı oynamasın */
+}
+
+#progress {
+    width: 100%;
+    accent-color: var(--accent);
+}
+
+/* boşken de sayfada durur (ekran okuyucu sonradan gelen metni duysun), yalnız yer kaplamaz */
+#notice:not(:empty) {
+    padding: 10px;
+    font-weight: 600;
+    background: var(--notice);
+    border-radius: 4px;
+}
+
+.buttons,
+.line,
+.view,
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.buttons {
+    justify-content: center;
+}
+
+.line input {
+    flex: 1 1 10rem;
+    min-width: 0;
+    min-height: 40px;
+}
+
+#message {
+    color: var(--danger);
+}
+
+#pending,
+footer {
+    color: var(--muted);
+}
+
+#list {
+    padding: 0;
+    list-style: none;
+}
+
+#list li {
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.view {
+    justify-content: space-between;
+}
+
+.task-label {
+    display: flex;
+    flex: 1 1 12rem;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.task-label input {
+    width: 20px;
+    height: 20px;
+}
+
+.title {
+    min-width: 0;
+    overflow-wrap: anywhere; /* boşluksuz uzun başlık telefonda taşmasın */
+}
+
+li.is-done .title {
+    color: var(--muted);
+    text-decoration: line-through;
+}

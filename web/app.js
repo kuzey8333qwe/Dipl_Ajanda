@@ -1,0 +1,240 @@
+// Arayüz veri tutmaz: komutu çekirdeğe (C++/WASM) gönderir, durumu geri okuyup ekrana yazar.
+// Kullanıcı metni yalnız textContent / value ile yazılır; HTML olarak yorumlanmaz.
+'use strict';
+
+const PHASE_NAMES = { work: 'Çalışma', short: 'Kısa mola', long: 'Uzun mola' };
+const APP_NAME = 'Dipl_Ajanda';
+const POLL_MS = 250;
+
+const byId = (id) => document.getElementById(id);
+const statusLine = byId('status');
+const main = document.querySelector('main');
+const phaseLine = byId('phase');
+const timeLine = byId('time');
+const progress = byId('progress');
+const completedLine = byId('completed');
+const notice = byId('notice');
+const toggleButton = byId('toggle');
+const resetButton = byId('reset');
+const skipButton = byId('skip');
+const addForm = byId('add-form');
+const titleInput = byId('new-title');
+const message = byId('message');
+const pendingLine = byId('pending');
+const list = byId('list');
+const clearButton = byId('clear');
+const rowTemplate = byId('task-row');
+
+const formatTime = (seconds) =>
+    `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
+
+function start(core) {
+    const num = (name, ...args) => core.ccall(name, 'number', args.map(() => 'number'), args);
+    const run = (name) => core.ccall(name, null, [], []);
+    const readState = () => JSON.parse(core.ccall('aj_state_json', 'string', [], []));
+
+    const clock = createClock(() => Date.now()); // Date.now: bilgisayar uyurken geçen süre de sayılır
+    const rows = new Map(); // görev id'si -> satır öğeleri
+    let state = readState();
+
+    function renderTimer() {
+        const phaseName = PHASE_NAMES[state.phase];
+        const time = formatTime(state.remaining);
+        phaseLine.textContent = phaseName;
+        timeLine.textContent = time;
+        progress.max = state.total;
+        progress.value = state.total - state.remaining;
+        completedLine.textContent = `Tamamlanan pomodoro: ${state.completed}`;
+        toggleButton.textContent = { idle: 'Başlat', running: 'Duraklat', paused: 'Devam et' }[state.state];
+
+        // Devre dışı kalan düğme odağı kaybettirir; klavye kullanan için odağı taşı.
+        const skipHadFocus = document.activeElement === skipButton;
+        skipButton.disabled = state.phase === 'work';
+        if (skipHadFocus && skipButton.disabled) toggleButton.focus();
+
+        if (notice.textContent) document.title = `Süre doldu! Sırada: ${phaseName}`;
+        else if (state.state === 'running') document.title = `${time} · ${phaseName}`;
+        else if (state.state === 'paused') document.title = `${time} · Duraklatıldı`;
+        else document.title = APP_NAME;
+    }
+
+    function createRow(id) {
+        const item = rowTemplate.content.firstElementChild.cloneNode(true);
+        const find = (selector) => item.querySelector(selector);
+        const row = {
+            item,
+            view: find('.view'),
+            done: find('.done'),
+            title: find('.title'),
+            up: find('.up'),
+            down: find('.down'),
+            rename: find('.rename'),
+            remove: find('.remove'),
+            edit: find('.edit'),
+            input: find('.edit input'),
+        };
+        const index = () => state.tasks.findIndex((task) => task.id === id);
+        const closeEdit = () => {
+            row.edit.hidden = true;
+            row.view.hidden = false;
+            row.rename.focus();
+        };
+
+        row.done.addEventListener('change', () => command(() => num('aj_set_done', id, row.done.checked ? 1 : 0)));
+        const move = (step, button, other) => {
+            command(() => num('aj_move_task', id, index() + step));
+            (button.disabled ? other : button).focus();
+        };
+        row.up.addEventListener('click', () => move(-1, row.up, row.down));
+        row.down.addEventListener('click', () => move(1, row.down, row.up));
+        row.remove.addEventListener('click', () => {
+            const position = index();
+            command(() => num('aj_remove_task', id));
+            const next = state.tasks[Math.min(position, state.tasks.length - 1)];
+            (next ? rows.get(next.id).done : titleInput).focus();
+        });
+        row.rename.addEventListener('click', () => {
+            row.input.value = row.title.textContent;
+            row.view.hidden = true;
+            row.edit.hidden = false;
+            row.input.select();
+        });
+        row.edit.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const ok = command(() =>
+                core.ccall('aj_rename_task', 'number', ['number', 'string'], [id, row.input.value]));
+            if (ok) closeEdit();
+            else message.textContent = 'Başlık kabul edilmedi: boş olamaz ve sekme içeremez.';
+        });
+        find('.cancel').addEventListener('click', closeEdit);
+        row.input.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') closeEdit();
+        });
+        return row;
+    }
+
+    function updateRow(row, task, index) {
+        row.title.textContent = task.title;
+        row.done.checked = task.done;
+        row.item.classList.toggle('is-done', task.done);
+        row.up.disabled = index === 0;
+        row.down.disabled = index === state.tasks.length - 1;
+        row.up.setAttribute('aria-label', `Yukarı taşı: ${task.title}`);
+        row.down.setAttribute('aria-label', `Aşağı taşı: ${task.title}`);
+        row.rename.setAttribute('aria-label', `Adlandır: ${task.title}`);
+        row.remove.setAttribute('aria-label', `Sil: ${task.title}`);
+    }
+
+    // Satırlar id ile korunur; baştan kurulsaydı odak ve yarım kalan adlandırma kaybolurdu.
+    function renderTasks() {
+        const focused = document.activeElement;
+        const ids = new Set(state.tasks.map((task) => task.id));
+        for (const [id, row] of rows) {
+            if (ids.has(id)) continue;
+            row.item.remove();
+            rows.delete(id);
+        }
+        state.tasks.forEach((task, index) => {
+            if (!rows.has(task.id)) rows.set(task.id, createRow(task.id));
+            const row = rows.get(task.id);
+            updateRow(row, task, index);
+            if (list.children[index] !== row.item) list.insertBefore(row.item, list.children[index] || null);
+        });
+        if (focused && focused.isConnected && focused !== document.activeElement) focused.focus();
+
+        pendingLine.textContent = state.tasks.length ? `Bekleyen görev: ${state.pending}` : 'Henüz görev yok.';
+        clearButton.disabled = state.pending === state.tasks.length;
+    }
+
+    function refresh() {
+        state = readState();
+        renderTimer();
+    }
+
+    function refreshAll() {
+        state = readState();
+        renderTimer();
+        renderTasks();
+    }
+
+    // Geçen saniyeleri çekirdeğe verir; dilim bittiyse haber verir.
+    function feed(seconds) {
+        if (seconds <= 0) return;
+        const finished = state.phase;
+        if (num('aj_tick', seconds)) {
+            clock.reset();
+            state = readState();
+            notice.textContent = `${PHASE_NAMES[finished]} süresi doldu. Sırada: ${PHASE_NAMES[state.phase]}.`;
+            refreshAll();
+        } else {
+            refresh();
+        }
+    }
+
+    const sync = () => feed(clock.poll());
+
+    // Her komuttan önce saat güncellenir: yavaşlamış sekmede dolmuş süre, komuttan ÖNCEKİ duruma yazılsın.
+    function command(action) {
+        sync();
+        message.textContent = '';
+        const result = action();
+        refreshAll();
+        return result;
+    }
+
+    toggleButton.addEventListener('click', () => {
+        // Karar ekranda görülen duruma göre: saat güncellenince dilim biterse yenisini kendiliğinden başlatma.
+        if (state.state === 'running') {
+            feed(clock.stop());
+            run('aj_pause');
+        } else {
+            notice.textContent = '';
+            clock.start();
+            run('aj_start');
+        }
+        refresh();
+    });
+    resetButton.addEventListener('click', () => {
+        sync();
+        clock.reset();
+        run('aj_reset');
+        notice.textContent = '';
+        refresh();
+    });
+    skipButton.addEventListener('click', () => {
+        sync();
+        if (num('aj_skip_break')) {
+            clock.reset();
+            notice.textContent = '';
+        }
+        refresh();
+    });
+
+    addForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const id = command(() => core.ccall('aj_add_task', 'number', ['string'], [titleInput.value]));
+        if (id) titleInput.value = '';
+        else message.textContent = 'Görev eklenemedi: başlık boş olamaz ve sekme içeremez (en çok 1000 görev).';
+        titleInput.focus();
+    });
+    clearButton.addEventListener('click', () => {
+        command(() => num('aj_clear_done'));
+        titleInput.focus();
+    });
+
+    setInterval(sync, POLL_MS);
+    document.addEventListener('visibilitychange', sync);
+
+    refreshAll();
+    main.inert = false;
+    statusLine.textContent = '';
+}
+
+if (typeof createAjanda === 'function') {
+    createAjanda().then(start).catch((error) => {
+        console.error(error);
+        statusLine.textContent = 'Çekirdek yüklenemedi. Sayfayı bir web sunucusundan aç (README).';
+    });
+} else {
+    statusLine.textContent = 'web/wasm yok: önce build_wasm.ps1 çalıştır.';
+}

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Dipl_Ajanda</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Dipl_Ajanda</h1>
+    <p id="status" role="status">Yükleniyor…</p>
+    <!-- inert: çekirdek yüklenene kadar hiçbir denetim kullanılamaz -->
+    <main inert>
+        <section class="timer" aria-labelledby="phase">
+            <h2 id="phase">Çalışma</h2>
+            <p id="time" role="timer">25:00</p>
+            <progress id="progress" max="1500" value="0" aria-label="Dilim ilerlemesi"></progress>
+            <p id="completed">Tamamlanan pomodoro: 0</p>
+            <p id="notice" role="status"></p>
+            <div class="buttons">
+                <button id="toggle" type="button" class="primary">Başlat</button>
+                <button id="reset" type="button">Sıfırla</button>
+                <button id="skip" type="button" disabled>Molayı atla</button>
+            </div>
+        </section>
+
+        <section aria-labelledby="tasks-heading">
+            <h2 id="tasks-heading">Görevler</h2>
+            <form id="add-form" class="line">
+                <label for="new-title">Yeni görev</label>
+                <input id="new-title" type="text" maxlength="200" autocomplete="off">
+                <button type="submit">Ekle</button>
+            </form>
+            <p id="message" role="alert"></p>
+            <p id="pending"></p>
+            <ul id="list"></ul>
+            <button id="clear" type="button" disabled>Tamamlananları temizle</button>
+        </section>
+    </main>
+    <footer>
+        <p>Henüz kayıt yok: sayfayı yenileyince ya da kapatınca görevler ve sayaç silinir.</p>
+    </footer>
+
+    <template id="task-row">
+        <li>
+            <div class="view">
+                <label class="task-label">
+                    <input type="checkbox" class="done">
+                    <span class="title"></span>
+                </label>
+                <div class="actions">
+                    <button type="button" class="up">↑</button>
+                    <button type="button" class="down">↓</button>
+                    <button type="button" class="rename">Adlandır</button>
+                    <button type="button" class="remove">Sil</button>
+                </div>
+            </div>
+            <form class="line edit" hidden>
+                <input type="text" maxlength="200" autocomplete="off" aria-label="Yeni başlık">
+                <button type="submit">Kaydet</button>
+                <button type="button" class="cancel">Vazgeç</button>
+            </form>
+        </li>
+    </template>
+
+    <script src="wasm/ajanda_core.js"></script>
+    <script src="clock.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
