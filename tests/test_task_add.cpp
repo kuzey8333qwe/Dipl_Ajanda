@@ -42,6 +42,24 @@ TEST(add_rejects_empty_and_blank_titles) {
     CHECK(list.tasks().empty());
 }
 
+TEST(add_and_rename_reject_titles_with_only_invisible_characters) {
+    TaskList list;
+    const int id = *list.add("rapor");
+    for (const char* title : {"\xC2\xA0", "\xE2\x80\x8B", " \xC2\xA0 \xEF\xBB\xBF"}) {
+        CHECK(!list.add(title).has_value());
+        CHECK(!list.rename(id, title));
+    }
+    CHECK(list.find(id)->title == "rapor");
+    CHECK(list.add("rapor\xC2\xA0yaz").has_value());  // görünen harf varsa kabul
+    CHECK(list.add("ş").has_value());
+}
+
+TEST(restore_still_opens_old_records_with_invisible_titles) {
+    TaskList list;
+    CHECK(list.restore({ajanda::Task{1, "\xC2\xA0", false, 0, {}}}, 2));
+    CHECK_EQ(std::size_t{1}, list.tasks().size());
+}
+
 TEST(add_rejects_control_characters_inside_title) {
     TaskList list;
     CHECK(!list.add("iki\nsatir").has_value());

@@ -1,6 +1,7 @@
 #include "task_list.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <set>
 #include <utility>
 
@@ -18,6 +19,30 @@ std::string_view trim(std::string_view text) {
     while (!text.empty() && is_blank(text.front())) text.remove_prefix(1);
     while (!text.empty() && is_blank(text.back())) text.remove_suffix(1);
     return text;
+}
+
+// Başlıkta görünen bir şey var mı? Web'den ya da Word'den yapıştırılan metin yalnız görünmeyen
+// boşluklardan oluşabilir. clean_title'a konmadı: restore onu kullanır, böyle bir başlığı olan
+// eski kayıt "bozuk" sayılıp hiç açılmazdı.
+bool has_visible_char(std::string_view text) {
+    constexpr std::string_view kInvisible[] = {
+        " ",
+        "\xC2\xA0",      // U+00A0 bölünemez boşluk
+        "\xE2\x80\x8B",  // U+200B sıfır genişlikli boşluk
+        "\xE2\x80\x8C",  // U+200C
+        "\xE2\x80\x8D",  // U+200D
+        "\xE2\x80\xAF",  // U+202F dar bölünemez boşluk
+        "\xE2\x81\xA0",  // U+2060
+        "\xEF\xBB\xBF",  // U+FEFF
+    };
+    while (!text.empty()) {
+        const auto hit = std::find_if(std::begin(kInvisible), std::end(kInvisible), [text](std::string_view blank) {
+            return text.substr(0, blank.size()) == blank;
+        });
+        if (hit == std::end(kInvisible)) return true;
+        text.remove_prefix(hit->size());
+    }
+    return false;
 }
 
 // UTF-8'de devam baytları 10xxxxxx biçimindedir; onları saymazsak karakter sayısı çıkar.
@@ -49,7 +74,7 @@ std::optional<std::string> clean_title(std::string_view raw) {
 
 std::optional<int> TaskList::add(std::string_view title) {
     auto cleaned = clean_title(title);
-    if (!cleaned || tasks_.size() >= kMaxTasks) return std::nullopt;
+    if (!cleaned || !has_visible_char(*cleaned) || tasks_.size() >= kMaxTasks) return std::nullopt;
 
     const int id = next_id_++;
     tasks_.push_back(Task{id, std::move(*cleaned), false, 0, {}});
@@ -64,7 +89,7 @@ std::vector<Task>::iterator TaskList::position_of(int id) {
 bool TaskList::rename(int id, std::string_view title) {
     const auto it = position_of(id);
     auto cleaned = clean_title(title);
-    if (it == tasks_.end() || !cleaned) return false;
+    if (it == tasks_.end() || !cleaned || !has_visible_char(*cleaned)) return false;
 
     it->title = std::move(*cleaned);
     return true;

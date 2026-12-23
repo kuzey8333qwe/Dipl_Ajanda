@@ -337,6 +337,11 @@ function start(core) {
 
     addForm.addEventListener('submit', (event) => {
         event.preventDefault();
+        // Çift tıklamada ikinci gönderim boşalmış kutuyla gelir; hata değildir.
+        if (titleInput.value === '') {
+            titleInput.focus();
+            return;
+        }
         const id = command(() => core.ccall('aj_add_task', 'number', ['string'], [titleInput.value]));
         if (id) titleInput.value = '';
         else message.textContent = 'Görev eklenemedi: başlık boş olamaz ve sekme içeremez (en çok 1000 görev).';
