@@ -1,19 +1,25 @@
 // Arayüz veri tutmaz: komutu çekirdeğe (C++/WASM) gönderir, durumu geri okuyup ekrana yazar.
 // Kullanıcı metni yalnız textContent / value ile yazılır; HTML olarak yorumlanmaz.
+//
+// İki ayrı kavram: "açık görev" (notu sağda görünen; yalnız arayüz bilir) ve
+// "çalışılan görev" (pomodoronun yazıldığı; çekirdekteki seçim, state.selected).
 'use strict';
 
 const PHASE_NAMES = { work: 'Çalışma', short: 'Kısa mola', long: 'Uzun mola' };
 const APP_NAME = 'Dipl_Ajanda';
 const POLL_MS = 250;
+const NOTE_DELAY_MS = 400; // yazma durunca not çekirdeğe gider
+// Çekirdek 5000 karakter kabul eder; bir karakter en çok 2 UTF-16 birimidir. Bundan uzun metin
+// kesin reddedilir, hiç gönderilmez (dev metin WASM yığınını taşırmasın).
+const NOTE_MAX_UNITS = 10000;
 
 const byId = (id) => document.getElementById(id);
 const statusLine = byId('status');
 const main = document.querySelector('main');
-const phaseLine = byId('phase');
+const sliceLine = byId('slice');
 const timeLine = byId('time');
 const currentLine = byId('current');
 const progress = byId('progress');
-const completedLine = byId('completed');
 const notice = byId('notice');
 const toggleButton = byId('toggle');
 const resetButton = byId('reset');
@@ -24,6 +30,9 @@ const message = byId('message');
 const pendingLine = byId('pending');
 const list = byId('list');
 const clearButton = byId('clear');
+const noteFor = byId('note-for');
+const noteArea = byId('note');
+const noteMessage = byId('note-message');
 const rowTemplate = byId('task-row');
 
 const formatTime = (seconds) =>
@@ -37,23 +46,29 @@ function start(core) {
     const clock = createClock(() => Date.now()); // Date.now: bilgisayar uyurken geçen süre de sayılır
     const rows = new Map(); // görev id'si -> satır öğeleri
     let state = readState();
+    let openId = state.selected; // açık görev; 0: yok
+    let shownId = 0; // textarea'da notu duran görev
+    let noteTimer = 0; // 0 değilse textarea'da henüz gönderilmemiş yazı var
+    const drafts = new Map(); // reddedilen (çok uzun) notlar: görev id'si -> metin
 
     function renderTimer() {
         const phaseName = PHASE_NAMES[state.phase];
         const time = formatTime(state.remaining);
-        phaseLine.textContent = phaseName;
         timeLine.textContent = time;
         progress.max = state.total;
         progress.value = state.total - state.remaining;
-        completedLine.textContent = `Tamamlanan pomodoro: ${state.completed}`;
+        // Uzun moladan uzun molaya tur sayısı: molada, az önce biten tur gösterilir.
+        const inRound = state.completed % state.rounds;
+        const round = state.phase === 'work' ? inRound + 1 : inRound || state.rounds;
+        sliceLine.textContent = `${phaseName} ${round} / ${state.rounds} · toplam ${state.completed} pomodoro`;
         const current = state.tasks.find((task) => task.id === state.selected);
-        currentLine.textContent = current ? `Görev: ${current.title}` : 'Görev seçili değil';
+        currentLine.textContent = current ? current.title : 'Görev seçili değil';
         toggleButton.textContent = { idle: 'Başlat', running: 'Duraklat', paused: 'Devam et' }[state.state];
 
-        // Devre dışı kalan düğme odağı kaybettirir; klavye kullanan için odağı taşı.
+        // Gizlenen düğme odağı kaybettirir; klavye kullanan için odağı taşı.
         const skipHadFocus = document.activeElement === skipButton;
-        skipButton.disabled = state.phase === 'work';
-        if (skipHadFocus && skipButton.disabled) toggleButton.focus();
+        skipButton.hidden = state.phase === 'work';
+        if (skipHadFocus && skipButton.hidden) toggleButton.focus();
 
         if (notice.textContent) document.title = `Süre doldu! Sırada: ${phaseName}`;
         else if (state.state === 'running') document.title = `${time} · ${phaseName}`;
@@ -68,6 +83,8 @@ function start(core) {
             item,
             view: find('.view'),
             done: find('.done'),
+            open: find('.open'),
+            actions: find('.actions'),
             title: find('.title'),
             count: find('.count'),
             select: find('.select'),
@@ -82,10 +99,12 @@ function start(core) {
         const closeEdit = () => {
             row.edit.hidden = true;
             row.view.hidden = false;
-            row.rename.focus();
+            renderTasks();
+            (row.actions.hidden ? row.open : row.rename).focus();
         };
 
         row.done.addEventListener('change', () => command(() => num('aj_set_done', id, row.done.checked ? 1 : 0)));
+        row.open.addEventListener('click', () => openTask(id));
         // Seçili göreve yeniden basmak seçimi kaldırır.
         row.select.addEventListener('click', () =>
             command(() => num('aj_select_task', state.selected === id ? 0 : id)));
@@ -104,6 +123,7 @@ function start(core) {
         row.rename.addEventListener('click', () => {
             row.input.value = row.title.textContent;
             row.view.hidden = true;
+            row.actions.hidden = true;
             row.edit.hidden = false;
             row.input.select();
         });
@@ -126,8 +146,13 @@ function start(core) {
         row.done.checked = task.done;
         row.item.classList.toggle('is-done', task.done);
         const selected = task.id === state.selected;
-        row.item.classList.toggle('is-selected', selected);
-        row.count.textContent = `${task.pomodoros} pomodoro`;
+        const open = task.id === openId;
+        row.item.classList.toggle('is-working', selected);
+        row.item.classList.toggle('is-open', open);
+        row.open.setAttribute('aria-current', String(open));
+        row.actions.hidden = !open || !row.edit.hidden;
+        row.done.setAttribute('aria-label', `Tamamlandı: ${task.title}`);
+        row.count.textContent = `${task.pomodoros} tur`;
         row.select.setAttribute('aria-pressed', String(selected));
         row.select.setAttribute('aria-label', `Bu göreve çalış: ${task.title}`);
         row.select.disabled = task.done;
@@ -147,6 +172,7 @@ function start(core) {
             if (ids.has(id)) continue;
             row.item.remove();
             rows.delete(id);
+            drafts.delete(id);
         }
         state.tasks.forEach((task, index) => {
             if (!rows.has(task.id)) rows.set(task.id, createRow(task.id));
@@ -160,6 +186,43 @@ function start(core) {
         clearButton.disabled = state.pending === state.tasks.length;
     }
 
+    // textarea yalnız açık görev DEĞİŞİNCE doldurulur; yoksa yazarken imleç sıçrardı.
+    function renderNote() {
+        const task = state.tasks.find((item) => item.id === openId);
+        if (!task) openId = 0;
+        noteArea.hidden = !task;
+        noteFor.textContent = task ? `Görev: ${task.title}` : 'Not görmek için listeden bir görev aç.';
+        if (openId !== shownId) {
+            shownId = openId;
+            noteArea.value = task ? drafts.get(openId) ?? task.note : '';
+        }
+        noteMessage.textContent = drafts.has(openId)
+            ? 'Not 5000 karakteri aşıyor, kaydedilmedi. Kısaltınca kaydedilir.'
+            : '';
+    }
+
+    // Bekleyen yazıyı ait olduğu göreve gönderir. Açık görev değişmeden ÖNCE çağrılmalı.
+    function flushNote() {
+        if (!noteTimer) return;
+        clearTimeout(noteTimer);
+        noteTimer = 0;
+        // Eşi olmayan vekil (surrogate) ve NUL, C metnine bozulmadan geçemez.
+        const text = noteArea.value.replace(/\p{Surrogate}|\0/gu, '\uFFFD');
+        const ok = text.length <= NOTE_MAX_UNITS
+            && core.ccall('aj_set_note', 'number', ['number', 'string'], [shownId, text]);
+        if (ok) drafts.delete(shownId);
+        else drafts.set(shownId, noteArea.value);
+        state = readState();
+        renderNote();
+    }
+
+    function openTask(id) {
+        flushNote();
+        openId = id;
+        renderNote();
+        renderTasks();
+    }
+
     function refresh() {
         state = readState();
         renderTimer();
@@ -168,6 +231,7 @@ function start(core) {
     function refreshAll() {
         state = readState();
         renderTimer();
+        renderNote(); // silinen görev açıksa önce burada kapanır
         renderTasks();
     }
 
@@ -189,6 +253,7 @@ function start(core) {
 
     // Her komuttan önce saat güncellenir: yavaşlamış sekmede dolmuş süre, komuttan ÖNCEKİ duruma yazılsın.
     function command(action) {
+        flushNote();
         sync();
         message.textContent = '';
         const result = action();
@@ -236,8 +301,23 @@ function start(core) {
         titleInput.focus();
     });
 
+    noteArea.addEventListener('input', () => {
+        clearTimeout(noteTimer);
+        noteTimer = setTimeout(flushNote, NOTE_DELAY_MS);
+    });
+    noteArea.addEventListener('blur', flushNote);
+    // Sayfa kapanırken ya da arka plana geçerken bekleyen yazı kaybolmasın.
+    window.addEventListener('pagehide', flushNote);
+    window.addEventListener('beforeunload', (event) => {
+        flushNote();
+        if (drafts.size) event.preventDefault(); // kaydedilemeyen not var: tarayıcı sorsun
+    });
+
     setInterval(sync, POLL_MS);
-    document.addEventListener('visibilitychange', sync);
+    document.addEventListener('visibilitychange', () => {
+        flushNote();
+        sync();
+    });
 
     refreshAll();
     main.inert = false;

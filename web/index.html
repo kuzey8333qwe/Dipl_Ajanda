@@ -11,32 +11,44 @@
     <p id="status" role="status">Yükleniyor…</p>
     <!-- inert: çekirdek yüklenene kadar hiçbir denetim kullanılamaz -->
     <main inert>
-        <section class="timer" aria-labelledby="phase">
-            <h2 id="phase">Çalışma</h2>
-            <p id="time" role="timer">25:00</p>
-            <p id="current"></p>
-            <progress id="progress" max="1500" value="0" aria-label="Dilim ilerlemesi"></progress>
-            <p id="completed">Tamamlanan pomodoro: 0</p>
-            <p id="notice" role="status"></p>
-            <div class="buttons">
-                <button id="toggle" type="button" class="primary">Başlat</button>
-                <button id="reset" type="button">Sıfırla</button>
-                <button id="skip" type="button" disabled>Molayı atla</button>
+        <section class="card timer" aria-label="Sayaç">
+            <div class="timer-top">
+                <p id="time" role="timer">25:00</p>
+                <div class="timer-info">
+                    <h2 id="current">Görev seçili değil</h2>
+                    <p id="slice"></p>
+                </div>
+                <div class="buttons">
+                    <button id="toggle" type="button" class="primary">Başlat</button>
+                    <button id="reset" type="button">Sıfırla</button>
+                    <button id="skip" type="button" hidden>Molayı atla</button>
+                </div>
             </div>
+            <progress id="progress" max="1500" value="0" aria-label="Dilim ilerlemesi"></progress>
+            <p id="notice" role="status"></p>
         </section>
 
-        <section aria-labelledby="tasks-heading">
-            <h2 id="tasks-heading">Görevler</h2>
-            <form id="add-form" class="line">
-                <label for="new-title">Yeni görev</label>
-                <input id="new-title" type="text" maxlength="200" autocomplete="off">
-                <button type="submit">Ekle</button>
-            </form>
-            <p id="message" role="alert"></p>
-            <p id="pending"></p>
-            <ul id="list"></ul>
-            <button id="clear" type="button" disabled>Tamamlananları temizle</button>
-        </section>
+        <div class="columns">
+            <section class="card" aria-labelledby="tasks-heading">
+                <h2 id="tasks-heading">Görevler</h2>
+                <form id="add-form" class="line">
+                    <label for="new-title">Yeni görev</label>
+                    <input id="new-title" type="text" maxlength="200" autocomplete="off">
+                    <button type="submit">Ekle</button>
+                </form>
+                <p id="message" role="alert"></p>
+                <p id="pending" class="muted"></p>
+                <ul id="list"></ul>
+                <button id="clear" type="button" disabled>Tamamlananları temizle</button>
+            </section>
+
+            <section class="card" aria-labelledby="note-heading">
+                <h2 id="note-heading">Not</h2>
+                <p id="note-for" class="muted"></p>
+                <textarea id="note" aria-labelledby="note-heading note-for" hidden></textarea>
+                <p id="note-message" role="alert"></p>
+            </section>
+        </div>
     </main>
     <footer>
         <p>Henüz kayıt yok: sayfayı yenileyince ya da kapatınca görevler ve sayaç silinir.</p>
@@ -45,18 +57,19 @@
     <template id="task-row">
         <li>
             <div class="view">
-                <label class="task-label">
-                    <input type="checkbox" class="done">
+                <input type="checkbox" class="done">
+                <button type="button" class="open">
                     <span class="title"></span>
-                </label>
-                <span class="count"></span>
-                <div class="actions">
-                    <button type="button" class="select" aria-pressed="false">Bu göreve çalış</button>
-                    <button type="button" class="up">↑</button>
-                    <button type="button" class="down">↓</button>
-                    <button type="button" class="rename">Adlandır</button>
-                    <button type="button" class="remove">Sil</button>
-                </div>
+                    <span class="working">Çalışılan</span>
+                    <span class="count"></span>
+                </button>
+            </div>
+            <div class="actions" hidden>
+                <button type="button" class="select" aria-pressed="false">Bu göreve çalış</button>
+                <button type="button" class="rename">Adlandır</button>
+                <button type="button" class="up">↑</button>
+                <button type="button" class="down">↓</button>
+                <button type="button" class="remove">Sil</button>
             </div>
             <form class="line edit" hidden>
                 <input type="text" maxlength="200" autocomplete="off" aria-label="Yeni başlık">

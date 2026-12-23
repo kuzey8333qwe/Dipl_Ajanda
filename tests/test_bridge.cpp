@@ -6,7 +6,7 @@
 namespace {
 const char* const kEmpty =
     "{\"phase\":\"work\",\"state\":\"idle\",\"remaining\":1500,\"total\":1500,"
-    "\"completed\":0,\"pending\":0,\"selected\":0,\"tasks\":[]}";
+    "\"completed\":0,\"rounds\":4,\"pending\":0,\"selected\":0,\"tasks\":[]}";
 
 std::string state() { return aj_state_json(); }
 bool contains(const std::string& part) { return state().find(part) != std::string::npos; }

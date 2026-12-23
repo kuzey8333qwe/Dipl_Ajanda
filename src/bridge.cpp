@@ -115,6 +115,7 @@ AJ_EXPORT const char* aj_state_json() {
     json += "\",\"remaining\":" + std::to_string(timer.remaining_sec());
     json += ",\"total\":" + std::to_string(timer.phase_total_sec());
     json += ",\"completed\":" + std::to_string(timer.completed_pomodoros());
+    json += ",\"rounds\":" + std::to_string(timer.config().rounds_before_long);
     json += ",\"pending\":" + std::to_string(agenda().tasks().pending_count());
     json += ",\"selected\":" + std::to_string(agenda().selected().value_or(0));  // 0: seçim yok
     json += ",\"tasks\":[";

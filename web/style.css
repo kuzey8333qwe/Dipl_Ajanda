@@ -1,25 +1,31 @@
 :root {
     color-scheme: light dark; /* düğme ve kutular da temaya uyar */
-    --bg: #fff;
-    --text: #1f2328;
-    --muted: #59636e;
-    --line: #d1d9e0;
-    --accent: #1d4ed8;
+    --bg: #eef2f0;
+    --card: #fff;
+    --text: #1b2a26;
+    --muted: #4f635d;
+    --line: #cbd8d3;
+    --accent: #0f6e56;
     --accent-text: #fff;
-    --notice: #fef3c7;
-    --danger: #b91c1c;
+    --open-bg: #e1f5ee;
+    --open-text: #04342c;
+    --notice: #fbf0c8;
+    --danger: #a32018;
 }
 
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #15181d;
-        --text: #e6e8eb;
-        --muted: #9aa4af;
-        --line: #363d46;
-        --accent: #7aa2ff;
-        --accent-text: #10131a;
-        --notice: #4a3b0c;
-        --danger: #ff9b9b;
+        --bg: #0f1614;
+        --card: #18221f;
+        --text: #e3eeea;
+        --muted: #a3b8b1;
+        --line: #31443e;
+        --accent: #4cc3a0;
+        --accent-text: #052a20;
+        --open-bg: #0f4535;
+        --open-text: #e1f5ee;
+        --notice: #453811;
+        --danger: #ffaaa0;
     }
 }
 
@@ -33,7 +39,7 @@
 }
 
 body {
-    max-width: 40rem;
+    max-width: 62rem;
     margin: 0 auto;
     padding: 12px;
     font-family: system-ui, sans-serif;
@@ -46,28 +52,43 @@ h1 {
 }
 
 h2 {
+    margin: 0 0 8px;
     font-size: 1.1rem;
 }
 
-section {
-    margin-bottom: 24px;
+.card {
+    min-width: 0;
+    padding: 16px;
+    background: var(--card);
+    border-radius: 10px;
 }
 
 button,
-input {
+input,
+textarea {
     font: inherit;
+    color: var(--text);
+    background: var(--card);
+    border: 1px solid var(--muted);
+    border-radius: 10px;
 }
 
 button {
     min-height: 40px;
     padding: 6px 12px;
+    cursor: pointer;
 }
 
-button.primary {
+button:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+button.primary,
+.select[aria-pressed="true"] {
     color: var(--accent-text);
     background: var(--accent);
-    border: 1px solid var(--accent);
-    border-radius: 4px;
+    border-color: var(--accent);
 }
 
 :focus-visible {
@@ -79,32 +100,86 @@ button.primary {
     display: none;
 }
 
+/* sayaç kartı: süre solda, görev ortada, düğmeler sağda */
 .timer {
-    text-align: center;
+    margin-bottom: 12px;
+}
+
+.timer-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
 }
 
 #time {
     margin: 0;
-    font-size: clamp(3.5rem, 22vw, 6rem);
+    font-size: 4.5rem;
+    line-height: 1;
     font-variant-numeric: tabular-nums; /* rakamlar değişirken yazı oynamasın */
 }
 
-#current {
-    margin-top: 0;
+.timer-info {
     overflow-wrap: anywhere;
 }
 
+#current,
+#slice {
+    margin: 0;
+}
+
+#slice {
+    color: var(--muted);
+}
+
+#toggle {
+    min-width: 8rem;
+    min-height: 48px;
+    font-weight: 600;
+}
+
 #progress {
+    display: block;
     width: 100%;
-    accent-color: var(--accent);
+    height: 6px;
+    margin-top: 12px;
+    appearance: none;
+    background: var(--line);
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#progress::-webkit-progress-bar {
+    background: var(--line);
+}
+
+#progress::-webkit-progress-value {
+    background: var(--accent);
+}
+
+#progress::-moz-progress-bar {
+    background: var(--accent);
 }
 
 /* boşken de sayfada durur (ekran okuyucu sonradan gelen metni duysun), yalnız yer kaplamaz */
+#notice {
+    margin: 0;
+}
+
 #notice:not(:empty) {
+    margin-top: 12px;
     padding: 10px;
     font-weight: 600;
     background: var(--notice);
-    border-radius: 4px;
+    border-radius: 10px;
+}
+
+.columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
 }
 
 .buttons,
@@ -117,24 +192,35 @@ button.primary {
     gap: 8px;
 }
 
-.buttons {
-    justify-content: center;
-}
-
 .line input {
-    flex: 1 1 10rem;
+    flex: 1 1 8rem;
     min-width: 0;
     min-height: 40px;
+    padding: 6px 10px;
 }
 
-#message {
+#message,
+#note-message {
     color: var(--danger);
 }
 
-#pending,
-.count,
+.muted,
 footer {
     color: var(--muted);
+}
+
+#note-for {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
+#note {
+    display: block;
+    width: 100%;
+    min-height: 18rem;
+    padding: 10px;
+    line-height: 1.5;
+    resize: vertical;
 }
 
 #list {
@@ -143,46 +229,113 @@ footer {
 }
 
 #list li {
-    padding: 8px 0;
+    padding: 6px;
     border-bottom: 1px solid var(--line);
 }
 
+#list li.is-open {
+    color: var(--open-text);
+    background: var(--open-bg);
+    border-bottom-color: transparent;
+    border-radius: 10px;
+}
+
 .view {
-    justify-content: space-between;
+    flex-wrap: nowrap;
 }
 
-.task-label {
-    display: flex;
-    flex: 1 1 12rem;
-    align-items: center;
-    gap: 8px;
-    min-width: 0;
-}
-
-.task-label input {
+.done {
     flex: none; /* uzun başlık kutuyu küçültmesin */
     width: 20px;
     height: 20px;
+    accent-color: var(--accent);
+}
+
+/* satırı açan düğme: kutusuz görünür, satırın kalanını kaplar */
+.open {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
+    text-align: left;
+    color: inherit;
+    background: none;
+    border: none;
 }
 
 .title {
+    flex: 1 1 7rem;
     min-width: 0;
     overflow-wrap: anywhere; /* boşluksuz uzun başlık telefonda taşmasın */
 }
 
-/* seçili görev yalnız renkle değil, çerçeve ve kalın yazıyla da belli olur */
-li.is-selected .title {
+.count {
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+/* çalışılan görev yalnız renkle değil, yazılı işaret ve kalın başlıkla belli olur */
+.working {
+    display: none;
+    padding: 1px 8px;
+    font-size: 0.8rem;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+}
+
+li.is-working .working {
+    display: inline;
+}
+
+li.is-working .title {
     font-weight: 700;
 }
 
-.select[aria-pressed="true"] {
-    color: var(--accent-text);
-    background: var(--accent);
-    border: 2px solid var(--accent);
-    border-radius: 4px;
+li.is-done .title {
+    text-decoration: line-through;
 }
 
-li.is-done .title {
+li.is-done:not(.is-open) .title {
     color: var(--muted);
-    text-decoration: line-through;
+}
+
+.actions {
+    margin-top: 6px;
+    padding-left: 28px;
+}
+
+.edit {
+    margin-top: 6px;
+}
+
+/* dar ekran: sayaç, görevler, not alt alta */
+@media (max-width: 700px) {
+    .columns,
+    .timer-top {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .timer-top {
+        justify-items: center;
+        gap: 10px;
+        text-align: center;
+    }
+
+    #time {
+        font-size: clamp(3.5rem, 22vw, 4.5rem);
+    }
+
+    .buttons {
+        justify-content: center;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .actions {
+        padding-left: 0;
+    }
 }

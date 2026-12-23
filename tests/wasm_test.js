@@ -12,7 +12,7 @@ createAjanda().then((core) => {
     const state = () => JSON.parse(core.ccall('aj_state_json', 'string', [], []));
 
     run('aj_init');
-    const empty = { phase: 'work', state: 'idle', remaining: 1500, total: 1500, completed: 0, pending: 0, selected: 0, tasks: [] };
+    const empty = { phase: 'work', state: 'idle', remaining: 1500, total: 1500, completed: 0, rounds: 4, pending: 0, selected: 0, tasks: [] };
     assert.deepEqual(state(), empty);
 
     // Görevler: Türkçe harf ve JSON'u bozabilecek karakterler aynen geri gelmeli
