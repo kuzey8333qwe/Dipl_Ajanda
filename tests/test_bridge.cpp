@@ -6,7 +6,7 @@
 namespace {
 const char* const kEmpty =
     "{\"phase\":\"work\",\"state\":\"idle\",\"remaining\":1500,\"total\":1500,"
-    "\"completed\":0,\"pending\":0,\"tasks\":[]}";
+    "\"completed\":0,\"pending\":0,\"selected\":0,\"tasks\":[]}";
 
 std::string state() { return aj_state_json(); }
 bool contains(const std::string& part) { return state().find(part) != std::string::npos; }
@@ -48,13 +48,15 @@ TEST(bridge_task_operations) {
     aj_init();
     CHECK_EQ(1, aj_add_task("  Rapor yaz  "));
     CHECK_EQ(2, aj_add_task("b"));
-    CHECK(contains("\"pending\":2,\"tasks\":[{\"id\":1,\"title\":\"Rapor yaz\",\"done\":false},"
-                   "{\"id\":2,\"title\":\"b\",\"done\":false}]"));
+    CHECK(contains("\"pending\":2,\"selected\":0,\"tasks\":["
+                   "{\"id\":1,\"title\":\"Rapor yaz\",\"done\":false,\"pomodoros\":0},"
+                   "{\"id\":2,\"title\":\"b\",\"done\":false,\"pomodoros\":0}]"));
     CHECK_EQ(1, aj_rename_task(2, "c"));
     CHECK_EQ(1, aj_move_task(2, 0));
     CHECK_EQ(1, aj_set_done(1, 1));
-    CHECK(contains("\"pending\":1,\"tasks\":[{\"id\":2,\"title\":\"c\",\"done\":false},"
-                   "{\"id\":1,\"title\":\"Rapor yaz\",\"done\":true}]"));
+    CHECK(contains("\"pending\":1,\"selected\":0,\"tasks\":["
+                   "{\"id\":2,\"title\":\"c\",\"done\":false,\"pomodoros\":0},"
+                   "{\"id\":1,\"title\":\"Rapor yaz\",\"done\":true,\"pomodoros\":0}]"));
     CHECK_EQ(1, aj_clear_done());
     CHECK_EQ(1, aj_remove_task(2));
     CHECK(contains("\"tasks\":[]"));
@@ -87,4 +89,21 @@ TEST(bridge_title_with_quotes_is_escaped_in_state) {
     aj_init();
     aj_add_task("\"x\" \\ y");
     CHECK(contains("\"title\":\"\\\"x\\\" \\\\ y\""));
+}
+
+TEST(bridge_select_task_and_earn_pomodoro) {
+    aj_init();
+    aj_add_task("a");
+    CHECK_EQ(0, aj_select_task(9));
+    CHECK_EQ(0, aj_select_task(-1));
+    CHECK_EQ(1, aj_select_task(1));
+    CHECK(contains("\"selected\":1,"));
+    aj_start();
+    CHECK_EQ(1, aj_tick(1500));
+    CHECK(contains("\"done\":false,\"pomodoros\":1}"));
+    CHECK_EQ(1, aj_select_task(0));
+    CHECK(contains("\"selected\":0,"));
+    aj_select_task(1);
+    aj_set_done(1, 1);
+    CHECK(contains("\"selected\":0,"));
 }

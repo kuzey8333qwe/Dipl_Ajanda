@@ -4,7 +4,7 @@
 #include <string_view>
 
 // Çekirdek ile arayüz (JavaScript) arasındaki sınır: düz C işlevleri, yalnız sayı ve metin.
-// Sayfa başına tek bir sayaç ve tek bir görev listesi vardır. İşlevler WebAssembly olmadan da
+// Sayfa başına tek bir Agenda vardır. İşlevler WebAssembly olmadan da
 // derlenir ve test edilir. Başarı 1, başarısızlık 0 döner; başarısız işlem durumu değiştirmez.
 
 namespace ajanda {
@@ -29,6 +29,7 @@ int aj_set_done(int id, int done);
 int aj_remove_task(int id);
 int aj_move_task(int id, int index);  // index: 0 = en üst
 int aj_clear_done();                  // silinen görev sayısı
+int aj_select_task(int id);           // tamamlanmamış görevi seçer; id 0 seçimi kaldırır
 
 // Durumun tamamı (JSON). Dönen metin bir sonraki çağrıya kadar geçerlidir.
 const char* aj_state_json();

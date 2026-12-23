@@ -12,7 +12,7 @@ createAjanda().then((core) => {
     const state = () => JSON.parse(core.ccall('aj_state_json', 'string', [], []));
 
     run('aj_init');
-    const empty = { phase: 'work', state: 'idle', remaining: 1500, total: 1500, completed: 0, pending: 0, tasks: [] };
+    const empty = { phase: 'work', state: 'idle', remaining: 1500, total: 1500, completed: 0, pending: 0, selected: 0, tasks: [] };
     assert.deepEqual(state(), empty);
 
     // Görevler: Türkçe harf ve JSON'u bozabilecek karakterler aynen geri gelmeli
@@ -49,6 +49,26 @@ createAjanda().then((core) => {
     assert.equal(num('aj_skip_break'), 0);
     run('aj_reset');
     assert.equal(state().completed, 0);
+
+    // Seçili görev ve pomodoro yazma
+    const first = addTask('birinci');
+    const second = addTask('ikinci');
+    assert.equal(num('aj_select_task', 999), 0);
+    assert.equal(num('aj_select_task', first), 1);
+    run('aj_start');
+    assert.equal(num('aj_tick', 1000), 0);
+    assert.equal(num('aj_select_task', second), 1); // bitiş anındaki görev alır
+    assert.equal(num('aj_tick', 500), 1);
+    assert.deepEqual(state().tasks.map((t) => t.pomodoros), [0, 1]);
+    run('aj_start');
+    assert.equal(num('aj_tick', 300), 1); // mola bitişi yazmaz
+    run('aj_reset');
+    assert.deepEqual(state().tasks.map((t) => t.pomodoros), [0, 1]);
+    assert.equal(num('aj_remove_task', second), 1);
+    assert.equal(state().selected, 0);
+    assert.equal(num('aj_select_task', first), 1);
+    assert.equal(num('aj_select_task', 0), 1);
+    assert.equal(state().selected, 0);
 
     console.log('wasm testi: tamam');
 }).catch((error) => {
