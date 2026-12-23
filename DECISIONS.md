@@ -34,3 +34,15 @@ Alternatif: silinen görevin id'si yeni göreve verilir. Seçilmedi çünkü bir
 
 ## 11. Görevlerde tarih ve öncelik yok
 Bu adımda yalnız liste var. İhtiyaç görülmeden alan eklenmedi.
+
+## 12. Köprü düz C işlevleri, durum tek JSON
+JavaScript yalnız sayı ve metin geçirir, ekranı `aj_state_json()` çıktısından kurar. Alternatif: Embind ile C++ sınıflarını doğrudan açmak. Seçilmedi çünkü düz işlevler yerel derlemede de test edilir ve Emscripten'e bağımlılık tek makroda kalır.
+
+## 13. Süre vuruş sayılarak değil saatten hesaplanır
+Arka plan sekmesinde `setInterval` yavaşlar; her vuruşu 250 ms saymak sayacı geride bırakırdı. `web/clock.js` geçen süreyi ölçer, tam saniyeleri `tick`'e verir, kesri taşır. Dilim bitince, atlanınca ve sıfırlanınca kesir atılır. `performance.now` yerine `Date.now` kullanılır: bazı sistemlerde ilki bilgisayar uyurken durur. Bedeli: sistem saati elle ileri alınırsa sayaç da atlar.
+
+## 14. Her komuttan önce saat güncellenir
+Yavaşlamış sekmede süre dolmuş ama henüz işlenmemiş olabilir. Önce o süre işlenir, sonra düğmenin işi yapılır; böylece dolan dilim komuttan önceki duruma yazılır.
+
+## 15. Ses ve sistem bildirimi yok
+Dilim bitince sayfada yazı ve sekme başlığı değişir. İzin penceresi açmamak için `Notification` istenmedi.

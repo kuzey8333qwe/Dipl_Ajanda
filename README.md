@@ -2,7 +2,22 @@
 
 Pomodoro sayacı entegre, basit bir ajanda. Mantık **C++** ile yazılır, arayüz HTML/CSS ile, ikisi WebAssembly ile bağlanır.
 
-**Durum:** adım 2/6 tamam (Pomodoro ve görev listesi çekirdekleri). Sırada: WebAssembly ve ilk arayüz.
+**Durum:** adım 3/6 tamam (çekirdekler, WebAssembly köprüsü, ilk arayüz). Sırada: görev-pomodoro birleştirmesi.
+
+**Veri saklanmıyor:** sayfayı yenileyince ya da kapatınca görevler ve sayaç silinir (kalıcılık adım 5'te).
+
+## Tarayıcıda çalıştırma
+
+Emscripten (emsdk) gerekir. Varsayılan yol `C:\Projeler\emsdk`; farklıysa `EMSDK` değişkeniyle verilir.
+
+```
+powershell -ExecutionPolicy Bypass -File build_wasm.ps1    # Linux/macOS: ./build_wasm.sh
+python -m http.server -d web 8000                          # sonra http://localhost:8000
+node tests/wasm_test.js                                    # derlenmiş modülün testi
+node tests/clock_test.js                                   # süre hesabının testi
+```
+
+Sayfa dosyadan (`file://`) açılırsa WebAssembly yüklenmez; bir web sunucusu gerekir.
 
 ## Pomodoro çekirdeği
 
