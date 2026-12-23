@@ -46,3 +46,13 @@ Yavaşlamış sekmede süre dolmuş ama henüz işlenmemiş olabilir. Önce o s�
 
 ## 15. Ses ve sistem bildirimi yok
 Dilim bitince sayfada yazı ve sekme başlığı değişir. İzin penceresi açmamak için `Notification` istenmedi.
+
+## 16. Birleştirme ayrı bir sınıfta (`Agenda`)
+Pomodoro görevleri, görev listesi sayacı bilmez; ikisini yalnız `Agenda` tanır ve dışarıya salt okunur erişim verir. Alternatif: `Pomodoro`'ya "dilim bitti" geri çağrısı eklemek. Seçilmedi çünkü tek dinleyici için gereksiz karmaşıklık olurdu.
+
+## 17. Pomodoro, dilim bittiği anda seçili göreve yazılır
+Çalışırken görev değiştirilirse tamamı yeni göreve sayılır, süre bölünmez. Bölmek için görev başına saniye tutmak gerekirdi ve "yarım pomodoro" diye bir şey tekniğin kendisinde yok. Dilim sırasında seçim kalkarsa o pomodoro yalnız genel sayaçta görünür.
+
+## 18. Tamamlanan görev seçili kalamaz
+Seçim yalnız tamamlanmamış göreve yapılır; tamamlama ve silme seçimi kaldırır. Bu yüzden `clear_done` için ayrı kural gerekmez: silinen görevler zaten seçili olamaz. Tamamlamayı geri almak eski seçimi geri getirmez.
+

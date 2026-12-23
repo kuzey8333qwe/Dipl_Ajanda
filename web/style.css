@@ -89,6 +89,11 @@ button.primary {
     font-variant-numeric: tabular-nums; /* rakamlar değişirken yazı oynamasın */
 }
 
+#current {
+    margin-top: 0;
+    overflow-wrap: anywhere;
+}
+
 #progress {
     width: 100%;
     accent-color: var(--accent);
@@ -127,6 +132,7 @@ button.primary {
 }
 
 #pending,
+.count,
 footer {
     color: var(--muted);
 }
@@ -161,6 +167,18 @@ footer {
 .title {
     min-width: 0;
     overflow-wrap: anywhere; /* boşluksuz uzun başlık telefonda taşmasın */
+}
+
+/* seçili görev yalnız renkle değil, çerçeve ve kalın yazıyla da belli olur */
+li.is-selected .title {
+    font-weight: 700;
+}
+
+.select[aria-pressed="true"] {
+    color: var(--accent-text);
+    background: var(--accent);
+    border: 2px solid var(--accent);
+    border-radius: 4px;
 }
 
 li.is-done .title {

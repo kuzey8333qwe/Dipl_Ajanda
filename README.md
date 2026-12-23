@@ -2,9 +2,24 @@
 
 Pomodoro sayacı entegre, basit bir ajanda. Mantık **C++** ile yazılır, arayüz HTML/CSS ile, ikisi WebAssembly ile bağlanır.
 
-**Durum:** adım 3/6 tamam (çekirdekler, WebAssembly köprüsü, ilk arayüz). Sırada: görev-pomodoro birleştirmesi.
+**Durum:** adım 4/6 tamam (çekirdekler, WebAssembly arayüzü, görev-pomodoro birleştirmesi). Sırada: kalıcılık.
 
 **Veri saklanmıyor:** sayfayı yenileyince ya da kapatınca görevler ve sayaç silinir (kalıcılık adım 5'te).
+
+## Görev ve pomodoro birlikte
+
+`Agenda`, `Pomodoro` ile `TaskList`'i birleştirir; arayüz yalnız bunu kullanır.
+
+```cpp
+auto agenda = ajanda::Agenda::create();
+auto id = agenda->add_task("Rapor yaz");
+agenda->select(*id);                 // yalnız tamamlanmamış görev seçilir
+agenda->start();
+agenda->tick(25 * 60);               // çalışma dilimi biter, göreve 1 pomodoro yazılır
+```
+
+- Seçim isteğe bağlıdır; seçili görev silinir ya da tamamlanırsa seçim kalkar.
+- Mola bitişi ve mola atlama pomodoro yazmaz; sayacı sıfırlamak görevlerin sayısını silmez.
 
 ## Tarayıcıda çalıştırma
 

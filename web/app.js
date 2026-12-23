@@ -11,6 +11,7 @@ const statusLine = byId('status');
 const main = document.querySelector('main');
 const phaseLine = byId('phase');
 const timeLine = byId('time');
+const currentLine = byId('current');
 const progress = byId('progress');
 const completedLine = byId('completed');
 const notice = byId('notice');
@@ -45,6 +46,8 @@ function start(core) {
         progress.max = state.total;
         progress.value = state.total - state.remaining;
         completedLine.textContent = `Tamamlanan pomodoro: ${state.completed}`;
+        const current = state.tasks.find((task) => task.id === state.selected);
+        currentLine.textContent = current ? `Görev: ${current.title}` : 'Görev seçili değil';
         toggleButton.textContent = { idle: 'Başlat', running: 'Duraklat', paused: 'Devam et' }[state.state];
 
         // Devre dışı kalan düğme odağı kaybettirir; klavye kullanan için odağı taşı.
@@ -66,6 +69,8 @@ function start(core) {
             view: find('.view'),
             done: find('.done'),
             title: find('.title'),
+            count: find('.count'),
+            select: find('.select'),
             up: find('.up'),
             down: find('.down'),
             rename: find('.rename'),
@@ -81,6 +86,9 @@ function start(core) {
         };
 
         row.done.addEventListener('change', () => command(() => num('aj_set_done', id, row.done.checked ? 1 : 0)));
+        // Seçili göreve yeniden basmak seçimi kaldırır.
+        row.select.addEventListener('click', () =>
+            command(() => num('aj_select_task', state.selected === id ? 0 : id)));
         const move = (step, button, other) => {
             command(() => num('aj_move_task', id, index() + step));
             (button.disabled ? other : button).focus();
@@ -117,6 +125,12 @@ function start(core) {
         row.title.textContent = task.title;
         row.done.checked = task.done;
         row.item.classList.toggle('is-done', task.done);
+        const selected = task.id === state.selected;
+        row.item.classList.toggle('is-selected', selected);
+        row.count.textContent = `${task.pomodoros} pomodoro`;
+        row.select.setAttribute('aria-pressed', String(selected));
+        row.select.setAttribute('aria-label', `Bu göreve çalış: ${task.title}`);
+        row.select.disabled = task.done;
         row.up.disabled = index === 0;
         row.down.disabled = index === state.tasks.length - 1;
         row.up.setAttribute('aria-label', `Yukarı taşı: ${task.title}`);
