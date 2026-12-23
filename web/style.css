@@ -160,6 +160,7 @@ footer {
 }
 
 .task-label input {
+    flex: none; /* uzun başlık kutuyu küçültmesin */
     width: 20px;
     height: 20px;
 }
