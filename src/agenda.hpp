@@ -1,0 +1,52 @@
+#pragma once
+
+#include <cstddef>
+#include <optional>
+#include <string_view>
+
+#include "pomodoro.hpp"
+#include "task_list.hpp"
+
+namespace ajanda {
+
+// Sayaç ile görev listesini birleştirir; Pomodoro ve TaskList birbirini tanımaz.
+// İkisine de yalnız salt okunur erişim verilir: her değişiklik buradaki işlevlerden geçer,
+// böylece seçim kuralları dışarıdan atlatılamaz.
+class Agenda {
+public:
+    // Geçersiz ayarda std::nullopt (Pomodoro::create ile aynı kural).
+    static std::optional<Agenda> create(const Config& config = Config{});
+
+    const Pomodoro& timer() const { return timer_; }
+    const TaskList& tasks() const { return tasks_; }
+
+    // --- Sayaç: Pomodoro'daki karşılıklarıyla aynı davranır ---
+    void start() { timer_.start(); }
+    void pause() { timer_.pause(); }
+    void reset() { timer_.reset(); }  // görevlere ve seçime dokunmaz
+    bool tick(int seconds) { return timer_.tick(seconds); }
+    bool skip_break() { return timer_.skip_break(); }
+
+    // --- Görevler: TaskList'teki karşılıklarıyla aynı davranır ---
+    std::optional<int> add_task(std::string_view title) { return tasks_.add(title); }
+    bool rename_task(int id, std::string_view title) { return tasks_.rename(id, title); }
+    bool move_task(int id, std::size_t index) { return tasks_.move(id, index); }
+    bool set_done(int id, bool done);  // seçili görev tamamlanırsa seçim kalkar
+    bool remove_task(int id);          // seçili görev silinirse seçim kalkar
+    std::size_t clear_done() { return tasks_.clear_done(); }  // tamamlanan zaten seçili olamaz
+
+    // --- Seçili görev (isteğe bağlı) ---
+    // Yalnız var olan ve tamamlanmamış görev seçilir; aksi halde false ve eski seçim kalır.
+    bool select(int id);
+    void clear_selection() { selected_.reset(); }
+    std::optional<int> selected() const { return selected_; }
+
+private:
+    explicit Agenda(const Pomodoro& timer) : timer_(timer) {}
+
+    Pomodoro timer_;
+    TaskList tasks_;
+    std::optional<int> selected_;
+};
+
+}  // namespace ajanda

@@ -12,7 +12,7 @@ $env:EM_CONFIG = "$emsdk\.emscripten"
 New-Item -ItemType Directory -Force web\wasm | Out-Null
 Remove-Item web\wasm\ajanda_core.* -ErrorAction SilentlyContinue
 # Kaynak listesi CMakeLists.txt ve build_wasm.sh ile ayni olmali
-$sources = 'src\pomodoro.cpp', 'src\task_list.cpp', 'src\bridge.cpp'
+$sources = 'src\pomodoro.cpp', 'src\task_list.cpp', 'src\agenda.cpp', 'src\bridge.cpp'
 
 # emcc uyarilari stderr'e yazar; basariyi cikis koduna bakarak anliyoruz
 $ErrorActionPreference = 'Continue'

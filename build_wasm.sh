@@ -10,7 +10,7 @@ mkdir -p web/wasm
 rm -f web/wasm/ajanda_core.*
 
 "$EMXX" -std=c++17 -O2 -Wall -Wextra -Wpedantic \
-    src/pomodoro.cpp src/task_list.cpp src/bridge.cpp \
+    src/pomodoro.cpp src/task_list.cpp src/agenda.cpp src/bridge.cpp \
     -sMODULARIZE -sEXPORT_NAME=createAjanda '-sENVIRONMENT=web,node' \
     -sALLOW_MEMORY_GROWTH '-sEXPORTED_RUNTIME_METHODS=ccall' \
     -o web/wasm/ajanda_core.js
