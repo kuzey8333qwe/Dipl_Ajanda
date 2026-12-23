@@ -119,6 +119,7 @@ function start(core) {
             title: find('.title'),
             count: find('.count'),
             select: find('.select'),
+            goNote: find('.go-note'),
             up: find('.up'),
             down: find('.down'),
             rename: find('.rename'),
@@ -139,6 +140,8 @@ function start(core) {
         // Seçili göreve yeniden basmak seçimi kaldırır.
         row.select.addEventListener('click', () =>
             command(() => num('aj_select_task', state.selected === id ? 0 : id)));
+        // Not kartı telefonda listenin altında kalır; odak oraya kaydırır, klavyede de kısa yoldur.
+        row.goNote.addEventListener('click', () => noteArea.focus());
         const move = (step, button, other) => {
             command(() => num('aj_move_task', id, index() + step));
             (button.disabled ? other : button).focus();
@@ -146,6 +149,7 @@ function start(core) {
         row.up.addEventListener('click', () => move(-1, row.up, row.down));
         row.down.addEventListener('click', () => move(1, row.down, row.up));
         row.remove.addEventListener('click', () => {
+            if (!confirmNoteLoss((task) => task.id === id)) return;
             const position = index();
             command(() => num('aj_remove_task', id));
             const next = state.tasks[Math.min(position, state.tasks.length - 1)];
@@ -184,13 +188,14 @@ function start(core) {
         row.actions.hidden = !open || !row.edit.hidden;
         row.done.setAttribute('aria-label', `Tamamlandı: ${task.title}`);
         row.count.textContent = `${task.pomodoros} tur`;
-        row.select.setAttribute('aria-pressed', String(selected));
-        row.select.setAttribute('aria-label', `Bu göreve çalış: ${task.title}`);
+        row.select.textContent = selected ? 'Çalışmayı bırak' : 'Bu göreve çalış';
+        row.select.setAttribute('aria-label', `${row.select.textContent}: ${task.title}`);
         row.select.disabled = task.done;
         row.up.disabled = index === 0;
         row.down.disabled = index === state.tasks.length - 1;
         row.up.setAttribute('aria-label', `Yukarı taşı: ${task.title}`);
         row.down.setAttribute('aria-label', `Aşağı taşı: ${task.title}`);
+        row.goNote.setAttribute('aria-label', `Nota git: ${task.title}`);
         row.rename.setAttribute('aria-label', `Adlandır: ${task.title}`);
         row.remove.setAttribute('aria-label', `Sil: ${task.title}`);
     }
@@ -246,6 +251,13 @@ function start(core) {
         state = readState();
         renderNote();
         save();
+    }
+
+    // Silme geri alınamaz: silinecek görevlerden birinin notu varsa önce sorar.
+    function confirmNoteLoss(willBeRemoved) {
+        flushNote();
+        const lost = state.tasks.some((task) => willBeRemoved(task) && (task.note || drafts.has(task.id)));
+        return !lost || window.confirm('Not da silinecek ve geri alınamaz. Silinsin mi?');
     }
 
     function openTask(id) {
@@ -331,6 +343,7 @@ function start(core) {
         titleInput.focus();
     });
     clearButton.addEventListener('click', () => {
+        if (!confirmNoteLoss((task) => task.done)) return;
         command(() => num('aj_clear_done'));
         titleInput.focus();
     });

@@ -84,8 +84,7 @@ button:disabled {
     opacity: 0.45;
 }
 
-button.primary,
-.select[aria-pressed="true"] {
+button.primary {
     color: var(--accent-text);
     background: var(--accent);
     border-color: var(--accent);
@@ -315,6 +314,10 @@ li.is-done:not(.is-open) .title {
 .actions {
     margin-top: 6px;
     padding-left: 28px;
+}
+
+.actions button {
+    padding: 6px 8px;
 }
 
 .edit {
