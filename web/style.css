@@ -100,6 +100,17 @@ button.primary,
     display: none;
 }
 
+.warning:empty {
+    margin: 0;
+}
+
+.warning:not(:empty) {
+    padding: 10px;
+    overflow-wrap: anywhere;
+    background: var(--notice);
+    border-radius: 10px;
+}
+
 /* sayaç kartı: süre solda, görev ortada, düğmeler sağda */
 .timer {
     margin-bottom: 12px;

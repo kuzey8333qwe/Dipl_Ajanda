@@ -12,6 +12,12 @@ const NOTE_DELAY_MS = 400; // yazma durunca not çekirdeğe gider
 // Çekirdek 5000 karakter kabul eder; bir karakter en çok 2 UTF-16 birimidir. Bundan uzun metin
 // kesin reddedilir, hiç gönderilmez (dev metin WASM yığınını taşırmasın).
 const NOTE_MAX_UNITS = 10000;
+const SAVE_ERRORS = {
+    failed: 'Kaydedilemedi: tarayıcı depolaması kapalı ya da dolu. Sayfayı kapatırsan son değişiklikler gider.',
+    conflict: 'Kaydedilemedi: kayıt başka bir sekmede değişti. Güncel hâli için sayfayı yenile; '
+        + 'bu sekmedeki kaydedilmemiş değişiklikler gider.',
+    locked: 'Kaydedilemedi: eski kayıt okunamadı, yedeği de alınamadı. Üzerine yazılmıyor.',
+};
 
 const byId = (id) => document.getElementById(id);
 const statusLine = byId('status');
@@ -34,6 +40,8 @@ const noteFor = byId('note-for');
 const noteArea = byId('note');
 const noteMessage = byId('note-message');
 const rowTemplate = byId('task-row');
+const loadMessage = byId('load-message');
+const saveMessage = byId('save-message');
 
 const formatTime = (seconds) =>
     `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`;
@@ -42,6 +50,29 @@ function start(core) {
     const num = (name, ...args) => core.ccall(name, 'number', args.map(() => 'number'), args);
     const run = (name) => core.ccall(name, null, [], []);
     const readState = () => JSON.parse(core.ccall('aj_state_json', 'string', [], []));
+
+    const snapshot = () => core.ccall('aj_save', 'string', [], []);
+    // Kayıt büyük olabilir: ccall'ın 'string' türü küçük WASM yığınını kullanır, bu yüzden heap'e kopyalanır.
+    const load = (data) => {
+        const pointer = core.stringToNewUTF8(data);
+        const ok = num('aj_load', pointer);
+        core._free(pointer);
+        return ok;
+    };
+    const store = createStore(() => window.localStorage);
+    const opened = store.open(load, snapshot);
+    if (opened.status === 'failed') saveMessage.textContent = SAVE_ERRORS.failed;
+    if (opened.status === 'locked') saveMessage.textContent = SAVE_ERRORS.locked;
+    if (opened.status === 'backup') {
+        loadMessage.textContent = 'Eski kayıt okunamadı. Silinmedi, tarayıcıda '
+            + `"${opened.backupKey}" anahtarında saklandı. Liste boş açıldı.`;
+    }
+
+    function save() {
+        const result = store.save(snapshot());
+        if (result === 'ok') saveMessage.textContent = '';
+        else if (result !== 'same') saveMessage.textContent = SAVE_ERRORS[result];
+    }
 
     const clock = createClock(() => Date.now()); // Date.now: bilgisayar uyurken geçen süre de sayılır
     const rows = new Map(); // görev id'si -> satır öğeleri
@@ -214,6 +245,7 @@ function start(core) {
         else drafts.set(shownId, noteArea.value);
         state = readState();
         renderNote();
+        save();
     }
 
     function openTask(id) {
@@ -233,6 +265,7 @@ function start(core) {
         renderTimer();
         renderNote(); // silinen görev açıksa önce burada kapanır
         renderTasks();
+        save(); // her komut ve biten dilim buradan (ya da sıfırlamadan) geçer
     }
 
     // Geçen saniyeleri çekirdeğe verir; dilim bittiyse haber verir.
@@ -279,6 +312,7 @@ function start(core) {
         run('aj_reset');
         notice.textContent = '';
         refresh();
+        save(); // tamamlanan sayısı sıfırlandı
     });
     skipButton.addEventListener('click', () => {
         sync();
@@ -310,7 +344,11 @@ function start(core) {
     window.addEventListener('pagehide', flushNote);
     window.addEventListener('beforeunload', (event) => {
         flushNote();
-        if (drafts.size) event.preventDefault(); // kaydedilemeyen not var: tarayıcı sorsun
+        // Kaydedilemeyen bir şey varsa tarayıcı "sayfadan çıkılsın mı" diye sorsun.
+        if (drafts.size || store.unsaved(snapshot())) event.preventDefault();
+    });
+    window.addEventListener('storage', (event) => {
+        if (store.changedElsewhere(event.key)) saveMessage.textContent = SAVE_ERRORS.conflict;
     });
 
     setInterval(sync, POLL_MS);

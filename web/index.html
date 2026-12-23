@@ -9,6 +9,8 @@
 <body>
     <h1>Dipl_Ajanda</h1>
     <p id="status" role="status">Yükleniyor…</p>
+    <p id="load-message" class="warning" role="alert"></p>
+    <p id="save-message" class="warning" role="alert"></p>
     <!-- inert: çekirdek yüklenene kadar hiçbir denetim kullanılamaz -->
     <main inert>
         <section class="card timer" aria-label="Sayaç">
@@ -51,7 +53,7 @@
         </div>
     </main>
     <footer>
-        <p>Henüz kayıt yok: sayfayı yenileyince ya da kapatınca görevler ve sayaç silinir.</p>
+        <p>Veriler yalnız bu tarayıcıda saklanır; tarayıcı verilerini silersen giderler.</p>
     </footer>
 
     <template id="task-row">
@@ -81,6 +83,7 @@
 
     <script src="wasm/ajanda_core.js"></script>
     <script src="clock.js"></script>
+    <script src="store.js"></script>
     <script src="app.js"></script>
 </body>
 </html>
