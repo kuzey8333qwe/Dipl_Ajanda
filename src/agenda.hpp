@@ -32,6 +32,8 @@ public:
     std::optional<int> add_task(std::string_view title) { return tasks_.add(title); }
     bool rename_task(int id, std::string_view title) { return tasks_.rename(id, title); }
     bool move_task(int id, std::size_t index) { return tasks_.move(id, index); }
+    // Not seçimden bağımsızdır (tamamlanmış göreve de yazılır); okumak için tasks().find(id)->note.
+    bool set_note(int id, std::string_view note) { return tasks_.set_note(id, note); }
     bool set_done(int id, bool done);  // seçili görev tamamlanırsa seçim kalkar
     bool remove_task(int id);          // seçili görev silinirse seçim kalkar
     std::size_t clear_done() { return tasks_.clear_done(); }  // tamamlanan zaten seçili olamaz

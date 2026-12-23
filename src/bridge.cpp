@@ -82,6 +82,10 @@ AJ_EXPORT int aj_rename_task(int id, const char* title) {
     return title != nullptr && agenda().rename_task(id, title);
 }
 
+AJ_EXPORT int aj_set_note(int id, const char* note) {
+    return note != nullptr && agenda().set_note(id, note);
+}
+
 AJ_EXPORT int aj_set_done(int id, int done) { return agenda().set_done(id, done != 0); }
 AJ_EXPORT int aj_remove_task(int id) { return agenda().remove_task(id); }
 
@@ -119,6 +123,8 @@ AJ_EXPORT const char* aj_state_json() {
         json += separator;
         json += "{\"id\":" + std::to_string(task.id) + ",\"title\":";
         ajanda::append_json_string(json, task.title);
+        json += ",\"note\":";
+        ajanda::append_json_string(json, task.note);
         json += ",\"done\":";
         json += task.done ? "true" : "false";
         json += ",\"pomodoros\":" + std::to_string(task.pomodoros);

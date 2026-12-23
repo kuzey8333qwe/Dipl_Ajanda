@@ -24,6 +24,19 @@ createAjanda().then((core) => {
     assert.equal(addTask('iki\tsekme'), 0);
     assert.equal(addTask('ş'.repeat(201)), 0);
     assert.equal(rename(1, null), 0);
+
+    // Not: satır sonu, tırnak, ters bölü ve bütün kontrol karakterleri aynen dönmeli
+    const setNote = (id, note) => core.ccall('aj_set_note', 'number', ['number', 'string'], [id, note]);
+    const controls = String.fromCharCode(...Array.from({ length: 31 }, (_, i) => i + 1), 127);
+    const note = `satır "bir"\n\\iki 🙂 ${controls}`;
+    assert.equal(setNote(1, note), 1);
+    assert.equal(state().tasks[0].note, note);
+    assert.equal(setNote(1, '🙂'.repeat(5001)), 0); // emoji tek karakter sayılır
+    assert.equal(setNote(1, null), 0);
+    assert.equal(state().tasks[0].note, note);
+    assert.equal(setNote(1, '🙂'.repeat(5000)), 1);
+    assert.equal(setNote(1, ''), 1);
+    assert.equal(state().tasks[0].note, '');
     assert.equal(addTask('İkinci'), 2);
     assert.equal(rename(2, 'Yeni ad'), 1);
     assert.equal(num('aj_move_task', 2, 0), 1);

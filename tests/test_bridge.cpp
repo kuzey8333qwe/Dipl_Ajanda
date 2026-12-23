@@ -49,14 +49,14 @@ TEST(bridge_task_operations) {
     CHECK_EQ(1, aj_add_task("  Rapor yaz  "));
     CHECK_EQ(2, aj_add_task("b"));
     CHECK(contains("\"pending\":2,\"selected\":0,\"tasks\":["
-                   "{\"id\":1,\"title\":\"Rapor yaz\",\"done\":false,\"pomodoros\":0},"
-                   "{\"id\":2,\"title\":\"b\",\"done\":false,\"pomodoros\":0}]"));
+                   "{\"id\":1,\"title\":\"Rapor yaz\",\"note\":\"\",\"done\":false,\"pomodoros\":0},"
+                   "{\"id\":2,\"title\":\"b\",\"note\":\"\",\"done\":false,\"pomodoros\":0}]"));
     CHECK_EQ(1, aj_rename_task(2, "c"));
     CHECK_EQ(1, aj_move_task(2, 0));
     CHECK_EQ(1, aj_set_done(1, 1));
     CHECK(contains("\"pending\":1,\"selected\":0,\"tasks\":["
-                   "{\"id\":2,\"title\":\"c\",\"done\":false,\"pomodoros\":0},"
-                   "{\"id\":1,\"title\":\"Rapor yaz\",\"done\":true,\"pomodoros\":0}]"));
+                   "{\"id\":2,\"title\":\"c\",\"note\":\"\",\"done\":false,\"pomodoros\":0},"
+                   "{\"id\":1,\"title\":\"Rapor yaz\",\"note\":\"\",\"done\":true,\"pomodoros\":0}]"));
     CHECK_EQ(1, aj_clear_done());
     CHECK_EQ(1, aj_remove_task(2));
     CHECK(contains("\"tasks\":[]"));
@@ -106,4 +106,24 @@ TEST(bridge_select_task_and_earn_pomodoro) {
     aj_select_task(1);
     aj_set_done(1, 1);
     CHECK(contains("\"selected\":0,"));
+}
+
+TEST(bridge_note_is_set_escaped_and_cleared) {
+    aj_init();
+    aj_add_task("a");
+    CHECK_EQ(1, aj_set_note(1, "\"x\" \\ y\nz\r\t\x01"));
+    CHECK(contains("\"note\":\"\\\"x\\\" \\\\ y\\u000az\\u000d\\u0009\\u0001\""));
+    CHECK_EQ(1, aj_set_note(1, ""));
+    CHECK(contains("\"note\":\"\","));
+}
+
+TEST(bridge_rejects_bad_note_and_keeps_old_one) {
+    aj_init();
+    aj_add_task("a");
+    aj_set_note(1, "eski");
+    const std::string before = state();
+    CHECK_EQ(0, aj_set_note(1, nullptr));
+    CHECK_EQ(0, aj_set_note(9, "x"));
+    CHECK_EQ(0, aj_set_note(1, std::string(5001, 'x').c_str()));
+    CHECK(state() == before);
 }

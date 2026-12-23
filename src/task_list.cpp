@@ -49,7 +49,7 @@ std::optional<int> TaskList::add(std::string_view title) {
     if (!cleaned || tasks_.size() >= kMaxTasks) return std::nullopt;
 
     const int id = next_id_++;
-    tasks_.push_back(Task{id, std::move(*cleaned), false, 0});
+    tasks_.push_back(Task{id, std::move(*cleaned), false, 0, {}});
     return id;
 }
 
@@ -80,6 +80,14 @@ bool TaskList::add_pomodoro(int id) {
     if (it == tasks_.end()) return false;
 
     ++it->pomodoros;
+    return true;
+}
+
+bool TaskList::set_note(int id, std::string_view note) {
+    const auto it = position_of(id);
+    if (it == tasks_.end() || char_count(note) > kMaxNoteChars) return false;
+
+    it->note = note;
     return true;
 }
 

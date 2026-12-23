@@ -13,6 +13,7 @@ struct Task {
     std::string title;
     bool done = false;
     int pomodoros = 0;  // bu görev seçiliyken biten çalışma dilimi sayısı
+    std::string note;   // çok satırlı düz metin; boşsa not yok
 };
 
 // Ajandadaki görev listesi. Sıra ekleme sırasıdır; move ile değiştirilebilir.
@@ -20,17 +21,21 @@ class TaskList {
 public:
     static constexpr std::size_t kMaxTasks = 1000;
     static constexpr std::size_t kMaxTitleChars = 200;  // bayt değil karakter (UTF-8)
+    static constexpr std::size_t kMaxNoteChars = 5000;  // başlıktaki gibi karakter sayılır
 
     // Başlığın baş ve sonundaki boşluklar atılır. Boş, çok uzun ya da kontrol karakteri
     // (satır sonu, sekme...) içeren başlık ve dolu liste reddedilir (std::nullopt).
     // Başarılıysa yeni görevin id'si döner.
     std::optional<int> add(std::string_view title);
 
-    // Aşağıdaki üçü, o id'de görev yoksa false döner ve liste değişmez.
+    // Aşağıdakiler, o id'de görev yoksa false döner ve liste değişmez.
     bool rename(int id, std::string_view title);  // başlık kuralları add ile aynı
     bool set_done(int id, bool done);
     bool remove(int id);
     bool add_pomodoro(int id);                    // görevin sayacını bir artırır
+    // Notu olduğu gibi saklar (kırpmaz, satır sonlarına dokunmaz); boş metin notu siler.
+    // kMaxNoteChars'tan uzun not reddedilir (false) ve eski not kalır.
+    bool set_note(int id, std::string_view note);
 
     std::size_t pending_count() const;  // tamamlanmamış görev sayısı
 

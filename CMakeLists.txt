@@ -32,6 +32,7 @@ add_executable(ajanda_tests
   tests/test_task_add.cpp
   tests/test_task_edit.cpp
   tests/test_task_order.cpp
+  tests/test_task_note.cpp
   tests/test_bridge.cpp
   tests/test_agenda.cpp
 )
