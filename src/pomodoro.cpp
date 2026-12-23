@@ -77,6 +77,13 @@ void Pomodoro::finish_phase() {
     state_ = State::Idle;
 }
 
+bool Pomodoro::restore(int completed) {
+    if (completed < 0 || completed > kMaxCount) return false;
+    reset();
+    completed_ = completed;
+    return true;
+}
+
 void Pomodoro::reset() {
     phase_ = Phase::Work;
     state_ = State::Idle;

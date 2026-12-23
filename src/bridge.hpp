@@ -32,6 +32,11 @@ int aj_move_task(int id, int index);  // index: 0 = en üst
 int aj_clear_done();                  // silinen görev sayısı
 int aj_select_task(int id);           // tamamlanmamış görevi seçer; id 0 seçimi kaldırır
 
+// Kalıcılık: aj_save'in döndürdüğü metin saklanır, sonra aj_load'a geri verilir.
+// aj_load başarısızsa (bozuk ya da başka sürüm) durum değişmez. Dönen metin kuralı aşağıdakiyle aynı.
+const char* aj_save();
+int aj_load(const char* data);
+
 // Durumun tamamı (JSON). Dönen metin bir sonraki çağrıya kadar geçerlidir.
 const char* aj_state_json();
 }

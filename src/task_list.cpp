@@ -1,7 +1,10 @@
 #include "task_list.hpp"
 
 #include <algorithm>
+#include <set>
 #include <utility>
+
+#include "pomodoro.hpp"  // kMaxCount
 
 namespace ajanda {
 
@@ -120,6 +123,22 @@ std::size_t TaskList::clear_done() {
     const auto removed = static_cast<std::size_t>(tasks_.end() - first_removed);
     tasks_.erase(first_removed, tasks_.end());
     return removed;
+}
+
+bool TaskList::restore(std::vector<Task> tasks, int next_id) {
+    if (tasks.size() > kMaxTasks || next_id < 1 || next_id > kMaxCount) return false;
+
+    std::set<int> ids;
+    for (const Task& task : tasks) {
+        const bool valid = task.id >= 1 && task.id < next_id && ids.insert(task.id).second &&
+                           clean_title(task.title) == task.title &&
+                           char_count(task.note) <= kMaxNoteChars &&
+                           task.pomodoros >= 0 && task.pomodoros <= kMaxCount;
+        if (!valid) return false;
+    }
+    tasks_ = std::move(tasks);
+    next_id_ = next_id;
+    return true;
 }
 
 std::size_t TaskList::pending_count() const {

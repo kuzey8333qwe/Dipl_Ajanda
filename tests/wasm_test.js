@@ -83,6 +83,31 @@ createAjanda().then((core) => {
     assert.equal(num('aj_select_task', 0), 1);
     assert.equal(state().selected, 0);
 
+    // Kalıcılık: büyük kayıt (yığına sığmayacak kadar) gidip gelmeli
+    const load = (data) => {
+        const pointer = core.stringToNewUTF8(data);
+        const ok = num('aj_load', pointer);
+        core._free(pointer);
+        return ok;
+    };
+    const save = () => core.ccall('aj_save', 'string', [], []);
+
+    run('aj_init');
+    for (let i = 1; i <= 50; i += 1) {
+        addTask(`görev ${i} 🙂`);
+        assert.equal(core.ccall('aj_set_note', 'number', ['number', 'string'], [i, 'ş\n'.repeat(2500)]), 1);
+    }
+    num('aj_select_task', 2);
+    const saved = save();
+    const before = state();
+    run('aj_init');
+    assert.equal(load(saved.slice(0, -1)), 0);
+    assert.equal(load('bozuk'), 0);
+    assert.deepEqual(state().tasks, []);
+    assert.equal(load(saved), 1);
+    assert.deepEqual(state(), before);
+    assert.equal(save(), saved);
+
     console.log('wasm testi: tamam');
 }).catch((error) => {
     console.error(error);

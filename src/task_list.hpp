@@ -45,6 +45,11 @@ public:
 
     std::size_t clear_done();  // tamamlananları siler, kaç tane sildiğini döner
 
+    // Kayıttan yükleme: listeyi verilenle değiştirir. Bir görev bile kurallara uymuyorsa
+    // (tekrar eden id, geçersiz başlık, uzun not...) false döner ve liste değişmez.
+    bool restore(std::vector<Task> tasks, int next_id);
+    int next_id() const { return next_id_; }  // silinen id'ler yeniden verilmesin diye kaydedilir
+
     // Görevin kopyasını döner: liste değişince geçersiz kalacak bir işaretçi vermiyoruz.
     std::optional<Task> find(int id) const;
 

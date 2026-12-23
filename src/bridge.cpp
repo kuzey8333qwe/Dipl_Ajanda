@@ -104,6 +104,14 @@ AJ_EXPORT int aj_select_task(int id) {
     return agenda().select(id);
 }
 
+AJ_EXPORT const char* aj_save() {
+    static std::string data;
+    data = agenda().save();
+    return data.c_str();
+}
+
+AJ_EXPORT int aj_load(const char* data) { return data != nullptr && agenda().load(data); }
+
 AJ_EXPORT const char* aj_state_json() {
     static std::string json;  // dönen işaretçi yaşasın diye işlevin dışında da kalıcı
     const ajanda::Pomodoro& timer = agenda().timer();

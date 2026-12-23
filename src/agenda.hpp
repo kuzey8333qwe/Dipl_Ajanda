@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <optional>
+#include <string>
 #include <string_view>
 
 #include "pomodoro.hpp"
@@ -43,6 +44,14 @@ public:
     bool select(int id);
     void clear_selection() { selected_.reset(); }
     std::optional<int> selected() const { return selected_; }
+
+    // --- Kalıcılık (storage.cpp) ---
+    // Görevler, çalışılan görev ve tamamlanan pomodoro sayısı, sürüm numaralı düz metin olarak.
+    // Sayacın o anki dilimi ve kalan süresi kaydedilmez.
+    std::string save() const;
+    // Ya hep ya hiç: kayıt bozuk, eksik ya da başka sürümdense false döner ve nesne değişmez.
+    // Başarılıysa sayaç ilk çalışma diliminde, durmuş halde kurulur.
+    bool load(std::string_view data);
 
 private:
     explicit Agenda(const Pomodoro& timer) : timer_(timer) {}

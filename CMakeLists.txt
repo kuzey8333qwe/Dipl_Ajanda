@@ -17,6 +17,7 @@ add_library(ajanda_core STATIC
   src/pomodoro.cpp
   src/task_list.cpp
   src/agenda.cpp
+  src/storage.cpp
   src/bridge.cpp
 )
 target_include_directories(ajanda_core PUBLIC src)
@@ -35,6 +36,7 @@ add_executable(ajanda_tests
   tests/test_task_note.cpp
   tests/test_bridge.cpp
   tests/test_agenda.cpp
+  tests/test_storage.cpp
 )
 target_link_libraries(ajanda_tests PRIVATE ajanda_core)
 add_test(NAME ajanda_tests COMMAND ajanda_tests)

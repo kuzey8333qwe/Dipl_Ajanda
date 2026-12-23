@@ -7,6 +7,9 @@ namespace ajanda {
 // Pomodoro sırasında içinde bulunulan dilim.
 enum class Phase { Work, ShortBreak, LongBreak };
 
+// Kayıttan okunan sayaçların üst sınırı: sonraki ++ işlemleri int'i taşırmasın.
+constexpr int kMaxCount = 1'000'000'000;
+
 // Sayacın çalışma durumu.
 enum class State { Idle, Running, Paused };
 
@@ -32,6 +35,8 @@ public:
     void start();  // Idle veya Paused iken Running yapar; zaten çalışıyorsa bir şey yapmaz
     void pause();  // Running iken Paused yapar; diğer durumlarda bir şey yapmaz
     void reset();  // Her şeyi başa alır: Idle, ilk çalışma dilimi, 0 tamamlanan pomodoro
+    // Kayıttan yükleme: reset gibi, ama tamamlanan sayısı `completed` olur. Negatifse false.
+    bool restore(int completed);
 
     // Zamanı `seconds` saniye ilerletir. Yalnız Running iken işler; 0 ve negatif değerler yok sayılır.
     // Dilim biterse true döner: sıradaki dilim yüklenir ve durum Idle olur (kullanıcı start() deyince başlar).
