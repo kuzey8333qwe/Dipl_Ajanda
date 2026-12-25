@@ -2,7 +2,9 @@
 
 Pomodoro sayacı entegre, basit bir ajanda. Mantık **C++** ile yazılır, arayüz HTML/CSS ile, ikisi WebAssembly ile bağlanır.
 
-**Durum:** adım 5/6 tamam (çekirdekler, WebAssembly arayüzü, görev-pomodoro birleştirmesi, kalıcılık). Sırada: GitHub Pages.
+![Sayaç, görev listesi ve seçili görevin notu](docs/ekran.jpg)
+
+**Durum:** çekirdekler, WebAssembly arayüzü, görev-pomodoro birleştirmesi, kalıcılık ve test/yayın iş akışı hazır. Canlı demo henüz açık değil.
 
 ## Ekran
 
@@ -49,6 +51,10 @@ node tests/store_test.js                                   # kayıt (localStorag
 ```
 
 Sayfa dosyadan (`file://`) açılırsa WebAssembly yüklenmez; bir web sunucusu gerekir.
+
+## GitHub'da test ve yayın
+
+`.github/workflows/pages.yml` her push'ta C++ testlerini Linux'ta çalıştırır, WebAssembly'yi derler ve Node testlerini koşar. `main` dalında testler geçerse `web/` klasörünü GitHub Pages'e yayınlar; bunun için depo ayarlarında Pages kaynağı "GitHub Actions" seçilmiş olmalı.
 
 ## Pomodoro çekirdeği
 
