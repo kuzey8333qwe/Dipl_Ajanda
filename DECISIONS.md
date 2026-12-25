@@ -74,3 +74,6 @@ Kayıtta dilim ve kalan süre yok: sayaç çalışma diliminde, tam süreyle, du
 
 ## 24. Veri habersiz ezilmez
 Yazmadan önce depodaki metin bu sekmenin en son gördüğüyle karşılaştırılır; farklıysa sekme yazmayı bırakır. `storage` olayı bunu hemen haber verir. Alternatif (iki sekmenin değişikliklerini birleştirmek) bu boyutta uygulama için fazla. Karşılaştır-yaz adımı atomik değildir; aynı anda iki sekmede yazmak pratikte olmadığı için yeterli sayıldı. Okunamayan kayıt önce yedek anahtara kopyalanır; yedek alınamazsa asıl kayda hiç yazılmaz.
+
+## 25. Derlenmiş wasm depoda değil, yayında üretilir
+`web/wasm/` git dışında; GitHub Actions her yayında aynı emsdk sürümüyle yeniden derler. Böylece yayındaki dosya kaynakla hep aynı olur. Bedeli: depoyu indiren kişi önce derlemek zorunda. Testler yayından önce koşar, biri bile kalırsa yayın olmaz.
